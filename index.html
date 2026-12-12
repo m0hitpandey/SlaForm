@@ -23090,7 +23090,15 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       <span class="hint">Show the QR so the client can pay the first month. Then note that it was received. That adds a receipt as page 2.</span>
     </div>
     <div class="card" id="offerCard" hidden>
-      <h2>First-month offer</h2>
+      <div class="svcHead">
+        <h2>First-month offer</h2>
+        <button class="lockBtn locked" id="offerLockBtn" type="button" aria-label="Locked" title="Locked"></button>
+      </div>
+      <div id="offerPin" class="pinRow" hidden>
+        <input id="offerPinInput" type="password" placeholder="Owner PIN" autocomplete="off" inputmode="text" aria-label="Owner PIN">
+        <button class="btn small primary" id="offerPinOk" type="button">Unlock</button>
+        <button class="btn small" id="offerPinCancel" type="button">Cancel</button>
+      </div>
       <label class="chk"><input type="checkbox" id="firstOffer"><span>20% off the first month (one time)</span></label>
       <p class="hint" id="offerHint"></p>
     </div>
@@ -23109,7 +23117,15 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       <p class="hint">The client scans the QR with any UPI app. The money goes straight to your account with no gateway fee. The amount and period come from the box below.</p>
     </div>
         <div class="card" id="firstPayCard">
-      <h2>Payment received with this agreement</h2>
+      <div class="svcHead">
+        <h2>Payment received with this agreement</h2>
+        <button class="lockBtn locked" id="payLockBtn" type="button" aria-label="Locked" title="Locked"></button>
+      </div>
+      <div id="payPin" class="pinRow" hidden>
+        <input id="payPinInput" type="password" placeholder="Owner PIN" autocomplete="off" inputmode="text" aria-label="Owner PIN">
+        <button class="btn small primary" id="payPinOk" type="button">Unlock</button>
+        <button class="btn small" id="payPinCancel" type="button">Cancel</button>
+      </div>
       <label class="f">Has the first payment been received?
         <select id="firstRecv">
           <option value="no">Not yet</option>
@@ -23289,15 +23305,21 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   function svcLocked(){ return !svcUnlocked && SHEET_ENABLED && connected(); }
   var ICON_LOCKED = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>';
   var ICON_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 7.5-2"></path></svg>';
+  var LOCK_PARTS = ['svc', 'pay', 'offer'];
   function applySvcLock(){
-    var locked = svcLocked(), canLock = SHEET_ENABLED && connected(), b = $('svcLockBtn');
+    var locked = svcLocked(), canLock = SHEET_ENABLED && connected();
     for(var i = 0; i < SERVICES.length; i++) syncSvc(i);
-    b.hidden = !canLock;
-    b.className = 'lockBtn ' + (locked ? 'locked' : 'open');
-    b.innerHTML = locked ? ICON_LOCKED : ICON_OPEN;
-    b.title = locked ? 'Locked' : 'Unlocked';
-    b.setAttribute('aria-label', locked ? 'Services are locked. Tap to unlock with the owner PIN.' : 'Services are unlocked. Tap to lock again.');
-    if(!locked) $('svcPin').hidden = true;
+    /* the payment received, its amount and date, and the offer are for the owner only */
+    ['firstRecv', 'firstAmount', 'firstDate', 'firstNote', 'firstOffer'].forEach(function(id){ $(id).disabled = locked; });
+    LOCK_PARTS.forEach(function(p){
+      var b = $(p + 'LockBtn');
+      b.hidden = !canLock;
+      b.className = 'lockBtn ' + (locked ? 'locked' : 'open');
+      b.innerHTML = locked ? ICON_LOCKED : ICON_OPEN;
+      b.title = locked ? 'Locked' : 'Unlocked';
+      b.setAttribute('aria-label', locked ? 'Locked. Tap to unlock with the owner PIN.' : 'Unlocked. Tap to lock again.');
+      if(!locked) $(p + 'Pin').hidden = true;
+    });
   }
   function checkPinRemote(pin){
     var cfg = getCfg(), base = cfg.url + (cfg.url.indexOf('?') > -1 ? '&' : '?');
@@ -23318,23 +23340,28 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     if(box) box.classList.toggle('off', off);
   }
 
-  $('svcLockBtn').addEventListener('click', function(){
-    if(svcLocked()){ $('svcPin').hidden = false; $('svcPinInput').value = ''; $('svcPinInput').focus(); }
-    else { svcUnlocked = false; applySvcLock(); setStatus('Locked.'); }
+  LOCK_PARTS.forEach(function(p){
+    var box = $(p + 'Pin'), input = $(p + 'PinInput');
+    $(p + 'LockBtn').addEventListener('click', function(){
+      if(svcLocked()){
+        LOCK_PARTS.forEach(function(q){ $(q + 'Pin').hidden = q !== p; });
+        input.value = ''; input.focus();
+      } else { svcUnlocked = false; applySvcLock(); setStatus('Locked.'); }
+    });
+    $(p + 'PinCancel').addEventListener('click', function(){ box.hidden = true; setStatus(''); });
+    $(p + 'PinOk').addEventListener('click', function(){
+      var pin = input.value.trim();
+      if(!pin){ setStatus('Type the owner PIN.', true); return; }
+      var btn = $(p + 'PinOk'); btn.disabled = true; setStatus('Checking the PIN…');
+      checkPinRemote(pin).then(function(j){
+        if(j && j.ok){ svcUnlocked = true; applySvcLock(); setStatus('Unlocked.'); }
+        else if(j && j.error === 'locked') setStatus('Too many wrong PIN tries. Wait 15 minutes.', true);
+        else setStatus('Wrong PIN.', true);
+      }, function(){ setStatus('Could not check the PIN. Check your internet and try again.', true); })
+      .then(function(){ btn.disabled = false; input.value = ''; });
+    });
+    input.addEventListener('keydown', function(e){ if(e.key === 'Enter') $(p + 'PinOk').click(); });
   });
-  $('svcPinCancel').addEventListener('click', function(){ $('svcPin').hidden = true; setStatus(''); });
-  $('svcPinOk').addEventListener('click', function(){
-    var pin = $('svcPinInput').value.trim();
-    if(!pin){ setStatus('Type the owner PIN.', true); return; }
-    var btn = $('svcPinOk'); btn.disabled = true; setStatus('Checking the PIN…');
-    checkPinRemote(pin).then(function(j){
-      if(j && j.ok){ svcUnlocked = true; applySvcLock(); setStatus('Unlocked.'); }
-      else if(j && j.error === 'locked') setStatus('Too many wrong PIN tries. Wait 15 minutes.', true);
-      else setStatus('Wrong PIN.', true);
-    }, function(){ setStatus('Could not check the PIN. Check your internet and try again.', true); })
-    .then(function(){ btn.disabled = false; $('svcPinInput').value = ''; });
-  });
-  $('svcPinInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('svcPinOk').click(); });
 
   /* ---------- inputs ---------- */
   ['client','bizType','pkgCustom','fee','start','notice','hours','signClient','signProvider','signClientDate','signProviderDate','firstAmount','firstDate','firstNote'].forEach(function(k){
@@ -23405,18 +23432,24 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     if(state.contact && state.contact.length !== 10){ phoneMsg(); first = first || $('contact'); }
     return first;
   }
+  var payMsg = '';
   function validatePayment(){
     $('firstErr').textContent = '';
+    payMsg = '';
     if(state.firstRecv !== 'yes'){
-      $('firstErr').textContent = 'The agreement is confirmed only after the first payment is received. Choose “Yes, it has been received” once the payment is in, or save this as a draft and come back.';
-      return $('firstRecv');
+      var lockedNow = svcLocked();
+      payMsg = lockedNow
+        ? 'The agreement is confirmed only after the first payment is received, and only the owner can mark that. Tap the lock and enter the PIN, or save this as a draft.'
+        : 'The agreement is confirmed only after the first payment is received. Choose “Yes, it has been received” once the payment is in, or save this as a draft and come back.';
+      $('firstErr').textContent = payMsg;
+      return lockedNow ? $('payLockBtn') : $('firstRecv');
     }
     var rx = /^\d{4}-\d{2}-\d{2}$/, msg = '', where = null;
     if(!rx.test(state.start)){ msg = 'The starting date is missing. Go back and choose it.'; where = $('firstAmount'); }
     else if(!numAmount(cleanAmount(state.firstAmount || state.fee))){ msg = 'Type the amount received, or choose No if it is not received yet.'; where = $('firstAmount'); }
     else if(!rx.test(state.firstDate)){ msg = 'Choose the date the payment was received.'; where = $('firstDate'); }
     else if(state.firstDate > todayYmd()){ msg = 'The payment date cannot be in the future.'; where = $('firstDate'); }
-    if(msg){ $('firstErr').textContent = msg; return where; }
+    if(msg){ payMsg = msg; $('firstErr').textContent = msg; return where; }
     return null;
   }
 
@@ -23499,7 +23532,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     var b = $('payNext');
     b.setAttribute('aria-disabled', ok ? 'false' : 'true');
     b.style.opacity = ok ? '' : '.55';
-    $('payGateHint').textContent = ok ? 'Fill the amount and the date, then tap Confirm agreement.' : 'Waiting for the first payment. The agreement is not confirmed until it is received.';
+    $('payGateHint').textContent = ok ? 'Fill the amount and the date, then tap Confirm agreement.' : (svcLocked() ? 'Waiting for the owner to confirm the payment (tap the lock).' : 'Waiting for the first payment. The agreement is not confirmed until it is received.');
   }
   function renderReceiptPage(){
     updatePayGate();
@@ -23511,7 +23544,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     var fp = firstPaymentData();
     $('receiptPageWrap').hidden = !fp;
     $('pageLabel1').textContent = fp ? 'Page 1 of 2 · Agreement' : 'Agreement';
-    if(fp) box.appendChild(buildReceiptEl(fp.c, fp.p, {a4:true}));
+    if(fp) box.appendChild(buildReceiptEl(fp.c, fp.p, {a4:true, sig:sig.provider}));
   }
   function render(){
     $('pkgCustomWrap').hidden = state.pkg !== 'Custom';
@@ -24051,7 +24084,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   function showDone(){
     var first = validatePayment();
     if(first){
-      setStatus('Check the payment details to continue.', true);
+      setStatus(payMsg || 'Check the payment details to continue.', true);
       first.focus();
       if(first.scrollIntoView){ first.scrollIntoView({block:'center'}); }
       return;
@@ -24134,7 +24167,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     wrap.appendChild(clone);
     if(fp){
       var page2 = el('div', 'width:794px;height:1120px;background:#fff');
-      page2.appendChild(buildReceiptEl(fp.c, fp.p, {a4:true}));
+      page2.appendChild(buildReceiptEl(fp.c, fp.p, {a4:true, sig:sig.provider}));
       wrap.appendChild(page2);
     }
     host.appendChild(wrap);
@@ -24279,8 +24312,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
         if(words) kids.push(tp(words, {size:20, before:120}));
         if(p2.note) kids.push(tp('Payment mode / note: ' + p2.note, {size:20, color:'3D5247', before:60}));
         kids.push(tp('This payment keeps the plan active until ' + fmtDay(p2.to) + '.', {size:20, color:'3D5247', before:60}));
-        kids.push(tp('This is a computer-generated payment receipt. It is not a GST invoice, and it does not need a signature.', {size:17, color:'3D5247', before:400}));
-        kids.push(tp('For Jatayu Digital Solutions — Authorised signatory', {bold:true, size:19, before:200, align:D.AlignmentType.RIGHT}));
+        kids.push(tp('This is a payment receipt from Jatayu Digital Solutions. It is not a GST invoice.', {size:17, color:'3D5247', before:400}));
+        if(sig.provider && sz[1]) kids.push(para([sigRun(sig.provider, sz[1])], {align:D.AlignmentType.RIGHT, before:200}));
+        kids.push(tp('For Jatayu Digital Solutions — Authorised signatory', {bold:true, size:19, before:sig.provider && sz[1] ? 0 : 200, align:D.AlignmentType.RIGHT}));
       }
 
       var doc = new D.Document({
@@ -25069,8 +25103,14 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     root.appendChild(el('div', 'font-size:13px;color:' + MUTED, 'This payment keeps the plan active until ' + fmtDay(p.to) + '.'));
 
     var foot = el('div', (opts.a4 ? 'margin-top:40px;' : 'margin-top:auto;') + 'display:flex;justify-content:space-between;align-items:flex-end;gap:16px');
-    foot.appendChild(el('div', 'font-size:11.5px;line-height:1.5;color:' + MUTED + ';max-width:270px', 'This is a computer-generated payment receipt. It is not a GST invoice, and it does not need a signature.'));
+    foot.appendChild(el('div', 'font-size:11.5px;line-height:1.5;color:' + MUTED + ';max-width:270px', 'This is a payment receipt from Jatayu Digital Solutions. It is not a GST invoice.'));
     var sg = el('div', 'text-align:center;font-size:12px;min-width:170px');
+    var sigUrl = opts.sig === undefined ? DEFAULT_SIG : opts.sig;     /* the default signature, unless this agreement removed it */
+    if(sigUrl){
+      var si = document.createElement('img'); si.src = sigUrl; si.alt = 'Authorised signature';
+      si.style.cssText = 'display:block;margin:0 auto 3px;height:' + (opts.a4 ? 56 : 44) + 'px;width:auto;max-width:170px;object-fit:contain';
+      sg.appendChild(si);
+    }
     sg.appendChild(el('div', 'border-top:1px solid ' + INK + ';padding-top:5px;font-weight:600', 'For Jatayu Digital Solutions'));
     sg.appendChild(el('div', 'color:' + MUTED, 'Authorised signatory'));
     foot.appendChild(sg);
