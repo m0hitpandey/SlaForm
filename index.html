@@ -20331,6 +20331,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     <div class="status" id="status" role="status" aria-live="polite"></div>
     <div class="actions bottom" id="actForm">
       <button class="btn" id="draftsBtn" type="button">Drafts (0)</button>
+      <button class="btn" id="clientsMainBtn" type="button" hidden>Clients</button>
       <button class="btn" id="clearBtn" type="button">Clear form</button>
       <button class="btn" id="draftBtn" type="button">Save as draft</button>
       <button class="btn primary" id="reviewBtn" type="button">Review form</button>
@@ -21264,6 +21265,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     }, function(){ renderSheetLine(); return ADMIN ? ' Could not reach Google Sheet now. It will be sent next time you are online.' : ''; });
   }
   function renderSheetLine(){
+    $('clientsMainBtn').hidden = !(SHEET_ENABLED && connected());
     $('sheetLine').hidden = !(SHEET_ENABLED && ADMIN);
     if(!(SHEET_ENABLED && ADMIN)) return;
     var n = readQueue().length;
@@ -21507,6 +21509,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   }
 
   $('clientsBtn').addEventListener('click', showClients);
+  $('clientsMainBtn').addEventListener('click', showClients);
   $('gotoClients').addEventListener('click', showClients);
   $('clientsBack').addEventListener('click', showForm);
   $('clientsRefresh').addEventListener('click', function(){ var pin = getPin(); if(pin) fetchAndShow(pin); else showPinCard(''); });
