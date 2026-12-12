@@ -20190,6 +20190,23 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
 .note{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:10px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
 .status{font-size:13.5px;color:var(--muted);min-height:20px}
 .status.bad{color:var(--err);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px;cursor:pointer;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-ink)}
+.clientRow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:56px}
+.clientRow:hover{background:var(--bg)}
+.clientRow .nm{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.clientRow .mt{font-size:12.5px;color:var(--muted)}
+.clientRow .tx{display:flex;flex-direction:column;min-width:0}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;flex:none}
+.s-Active{background:#c8f0c0;color:#0b4d1b}
+.s-Expired{background:#f9bebe;color:#7a1010}
+.s-Upcoming{background:#f9dca4;color:#5b4300}
+.s-none{background:#e0e0e0;color:#333}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--muted);flex:none}
+.kv span:last-child{font-weight:500;text-align:right;overflow-wrap:anywhere}
 .draftRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
 .draftRow .meta{display:flex;flex-direction:column;min-width:0;flex:1 1 180px}
 .draftRow .meta strong{font-size:14.5px;overflow-wrap:anywhere}
@@ -20310,7 +20327,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     </div>
 
     <p class="hint"><span class="req" aria-hidden="true">*</span> Required. Data is cleared when you open or refresh the page. Use Save as draft to keep it; see them under the Drafts button.</p>
-    <div class="note" id="sheetLine" hidden><span id="sheetText"></span><button class="btn small" id="sheetBtn" type="button">Sheet settings</button></div>
+    <div class="note" id="sheetLine" hidden><span id="sheetText"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="clientsBtn" type="button">Clients</button><button class="btn small" id="sheetBtn" type="button">Sheet settings</button></span></div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
     <div class="actions bottom" id="actForm">
       <button class="btn" id="draftsBtn" type="button">Drafts (0)</button>
@@ -20346,7 +20363,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       <p class="hint">Every PDF, Word file or print is added to your Google Sheet automatically. You do not need to set anything up again.</p>
       <p class="hint">To make every phone and laptop log by itself, with nothing to set up there, send the two details below to the person who maintains the site. They are built into the page once.</p>
       <div><button class="btn small" id="copyBoth" type="button">Copy the two details</button></div>
-      <div><a class="btn small primary" id="openSheetLink" href="#" target="_blank" rel="noopener" hidden style="display:inline-block;text-decoration:none">Open my Google Sheet</a></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="gotoClients" type="button">Open clients</button><a class="btn small primary" id="openSheetLink" href="#" target="_blank" rel="noopener" hidden style="display:inline-block;text-decoration:none">Open my Google Sheet</a></div>
     </div>
 
     <details class="card" id="stepsDetails">
@@ -20377,6 +20394,58 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       <button class="btn" id="sheetBack" type="button">Back to form</button>
       <button class="btn" id="sheetTest" type="button">Send a test row</button>
       <button class="btn primary" id="sheetSave" type="button">Save</button>
+    </div>
+  </div>
+
+  <!-- ================= CLIENTS (owner) ================= -->
+  <div class="page" id="viewClients" hidden>
+    <div class="reviewHead" id="clientsHead" tabindex="-1">
+      <strong>Clients</strong>
+      <span class="hint">Every agreement from your Google Sheet. Tap a client to see the full plan and record a payment.</span>
+    </div>
+    <div class="card" id="pinCard" hidden>
+      <h2>Owner PIN</h2>
+      <label class="f">PIN<input id="pinInput" type="password" autocomplete="off" inputmode="text"></label>
+      <p class="hint">Asked once on each device. It is never written into the website file, so only you can open this list.</p>
+      <div><button class="btn small primary" id="pinUnlock" type="button">Unlock</button></div>
+    </div>
+    <div id="clientsBody" hidden style="display:flex;flex-direction:column;gap:12px">
+      <label class="f">Search<input id="clientSearch" type="search" autocomplete="off" placeholder="Client or business name"></label>
+      <div class="chips" id="statusChips"></div>
+      <div id="clientList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div class="status" id="status5" role="status" aria-live="polite"></div>
+    <div class="actions bottom">
+      <button class="btn" id="clientsBack" type="button">Back to form</button>
+      <button class="btn" id="clientsLock" type="button">Forget PIN here</button>
+      <button class="btn primary" id="clientsRefresh" type="button">Refresh</button>
+    </div>
+  </div>
+
+  <!-- ================= ONE CLIENT (owner) ================= -->
+  <div class="page" id="viewClient" hidden>
+    <div class="reviewHead" id="clientHead" tabindex="-1">
+      <strong id="dName"></strong>
+      <span id="dStatus"></span>
+    </div>
+    <div class="card"><h2>Plan</h2><div id="dPlan"></div></div>
+    <div class="card"><h2>Client</h2><div id="dClient"></div></div>
+    <div class="card"><h2>Services</h2><div id="dServices"></div></div>
+    <div class="card"><h2>Terms and signatures</h2><div id="dTerms"></div></div>
+    <div class="card">
+      <h2>Payments</h2>
+      <div id="dPays"></div>
+      <div class="row2">
+        <label class="f">Payment date<input id="payDate" type="date"></label>
+        <label class="f">Amount received (₹)<input id="payAmount" type="text" inputmode="numeric" autocomplete="off"></label>
+      </div>
+      <label class="f">Note (optional)<input id="payNote" type="text" autocomplete="off" placeholder="UPI, cash, bank transfer…"></label>
+      <div><button class="btn primary" id="paySend" type="button">Record payment</button></div>
+      <p class="hint">Recording a payment moves this plan forward by one month and updates the last payment date.</p>
+    </div>
+    <div class="status" id="status6" role="status" aria-live="polite"></div>
+    <div class="actions bottom">
+      <button class="btn" id="clientBack" type="button">Back to clients</button>
     </div>
   </div>
 
@@ -20510,7 +20579,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
 
   /* ---------- status line (shown on whichever page is open) ---------- */
   function setStatus(t, bad){
-    ['status','status2','status3','status4'].forEach(function(id){
+    ['status','status2','status3','status4','status5','status6'].forEach(function(id){
       var el = $(id); el.textContent = t || ''; el.className = 'status' + (bad ? ' bad' : '');
     });
   }
@@ -20927,7 +20996,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     $('reviewHead').focus();
   }
   function showForm(){
-    $('viewReview').hidden = true; $('viewDrafts').hidden = true; $('viewSheet').hidden = true; $('viewForm').hidden = false;
+    $('viewReview').hidden = true; $('viewDrafts').hidden = true; $('viewSheet').hidden = true; $('viewClients').hidden = true; $('viewClient').hidden = true; $('viewForm').hidden = false;
     $('step').textContent = 'Step 1 of 2 · Fill in the details';
     setStatus('');
     window.scrollTo(0, 0);
@@ -21129,7 +21198,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   var SHEET_ENABLED = true;
   var CFG_KEY = 'jatayu-sla-sheet', QUEUE_KEY = 'jatayu-sla-sheet-queue';
   var DEFAULT_CFG = {"url": "https://script.google.com/macros/s/AKfycbxFoGltdG57eQhhYalXda7hrf0Zl5AVqwqfA5rMpDwJ8zKbMk-OFPgSkANd_oailZBF/exec", "secret": "Jatayu@123@"};   /* filled in at build time so every device logs without setup */
-  var ADMIN = (location.hash === '#setup');
+  var ADMIN = (location.hash === '#setup' || location.hash === '#clients');
   var logId = null;
   function getCfg(){
     var c = {};
@@ -21204,7 +21273,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     $('sheetQueue').hidden = n === 0;
     $('sheetQueue').textContent = n ? n + ' agreement(s) waiting to be sent. They go out when you are online and tap Save here or download the next file.' : '';
   }
-  var SCRIPT_TEXT = "/**\n * Jatayu SLA log\n * Paste this whole file into: Google Sheet > Extensions > Apps Script.\n * Then deploy it as a Web app. The secret word below is already set for you.\n */\n\n// 1) The secret word. The website already knows it; do not change it.\nvar SECRET = '__SECRET__';\n\n// 2) The tab that will hold the log. It is created automatically.\nvar SHEET_NAME = 'Agreements';\n\n// 3) Only needed if this script was NOT made from the sheet's Extensions > Apps Script menu.\n//    Paste the sheet's ID here (the long text between /d/ and /edit in the sheet's link).\nvar SHEET_ID = '';\n\nvar HEAD = [\n  'Plan status',                       // A  formula: Active / Expired / Upcoming / No start date\n  'Record created on',                 // B  date and time the record was first made (never changes)\n  'Client / business',                 // C\n  'Business type',                     // D\n  'Contact number',                    // E\n  'Package',                           // F\n  'Monthly fee (₹)',                   // G\n  'Plan activation date',              // H  the starting date typed in the form\n  'Months paid',                       // I  1 for a new agreement. Change it when the client renews.\n  'Expiry date (last active day)',     // J  formula: activation date + months paid, minus one day\n  'Posts',                             // K\n  'Reels',                             // L\n  'Stories',                           // M\n  'Photo shoot',                       // N\n  'Page handling',                     // O\n  'Customer support',                  // P\n  'Add-ons / other',                   // Q\n  'Notice (days)',                     // R\n  'Support reply time',                // S\n  'Client signatory',                  // T\n  'Authorised signatory',              // U\n  'Last output',                       // V  PDF / Word / Print\n  'Last updated',                      // W  date and time of the latest download or print\n  'Agreement ID'                       // X  used to update the same row instead of adding a duplicate\n];\n\nfunction doGet(e) {\n  // Quick self-test from a browser:  <web app URL>?test=<your secret word>\n  if (e && e.parameter && e.parameter.test === SECRET) {\n    try {\n      return reply(handle({\n        secret: SECRET, id: 'test-' + Date.now(), output: 'Test', client: 'TEST - you can delete this row',\n        start: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), services: []\n      }));\n    } catch (err) {\n      return reply('error: ' + err);\n    }\n  }\n  return ContentService.createTextOutput('Jatayu SLA log is running.');\n}\n\n// Run this ONCE from the editor (pick \"testRun\" in the top bar, press Run).\n// It asks for permission the first time, then adds a TEST row to your sheet.\nfunction testRun() {\n  var result = handle({\n    secret: SECRET, id: 'test-' + Date.now(), output: 'Test', client: 'TEST - you can delete this row',\n    start: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), services: []\n  });\n  Logger.log(result);\n}\n\nfunction doPost(e) {\n  try {\n    if (!e || !e.postData || !e.postData.contents) { note('doPost was called with no data'); return reply('no data'); }\n    var result = handle(JSON.parse(e.postData.contents));\n    console.log('RESULT: ' + result);\n    return reply(result);\n  } catch (err) {\n    console.log('ERROR: ' + err);\n    note('ERROR: ' + err);\n    return reply('error: ' + err);\n  }\n}\n\n// Writes a problem into a tab called \"Script log\" so you can read it right in the sheet.\nfunction note(msg) {\n  try {\n    var ss = getSpreadsheet();\n    var sh = ss.getSheetByName('Script log') || ss.insertSheet('Script log');\n    if (sh.getLastRow() === 0) sh.appendRow(['When', 'What happened']);\n    sh.appendRow([new Date(), String(msg)]);\n  } catch (x) {}\n}\n\nfunction handle(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    if (!d || d.secret !== SECRET) {\n      // Shows up in Executions > (click the run) > log. Lengths only, never the words themselves.\n      var msg = 'DENIED: the website sent a secret word of length ' + (d && d.secret ? String(d.secret).length : 0) +\n                ' but this script expects length ' + SECRET.length + '. They must be exactly the same.';\n      console.log(msg); note(msg);\n      return 'denied';\n    }\n    if (!d.id) { console.log('NO ID in the request'); note('NO ID in the request'); return 'no id'; }\n\n    var sh = getSheet();\n    var last = sh.getLastRow();\n    var r = 0;\n    if (last >= 2) {\n      var ids = sh.getRange(2, HEAD.length, last - 1, 1).getValues();\n      for (var i = 0; i < ids.length; i++) {\n        if (String(ids[i][0]) === String(d.id)) { r = i + 2; break; }\n      }\n    }\n    var isNew = !r;\n    if (isNew) r = last + 1;\n\n    var services = (d.services || []);\n    while (services.length < 7) services.push('');\n\n    var now = new Date();\n\n    // phone / numbers typed as text stay text (set the format BEFORE writing)\n    sh.getRange(r, 5).setNumberFormat('@');\n    sh.getRange(r, 18, 1, 2).setNumberFormat('@');\n\n    // B : created on. Written once, when the row is first made, and never changed after.\n    if (isNew) sh.getRange(r, 2).setValue(now).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n\n    // C..H : client, business type, contact, package, fee, plan activation date\n    sh.getRange(r, 3, 1, 6).setValues([[\n      d.client || '', d.bizType || '', text(d.contact), d.pkg || '', d.fee || '', parseDate(d.start)\n    ]]);\n    sh.getRange(r, 8).setNumberFormat('dd mmm yyyy');\n\n    // I : months paid (only set for a new row, so a renewal you typed in is never overwritten)\n    if (isNew) sh.getRange(r, 9).setValue(1);\n\n    // K..X : services, terms, signatories, output, last updated, id\n    sh.getRange(r, 11, 1, 14).setValues([[\n      services[0], services[1], services[2], services[3], services[4], services[5], services[6],\n      text(d.notice), text(d.hours), d.signClient || '', d.signProvider || '', d.output || '', now, String(d.id)\n    ]]);\n    sh.getRange(r, 23).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n\n    // J : expiry date, A : plan status\n    sh.getRange(r, 10).setFormula('=IF(H' + r + '=\"\",\"\",EDATE(H' + r + ',I' + r + ')-1)').setNumberFormat('dd mmm yyyy');\n    sh.getRange(r, 1).setFormula(\n      '=IF(H' + r + '=\"\",\"No start date\",IF(TODAY()<H' + r + ',\"Upcoming\",IF(TODAY()<=J' + r + ',\"Active\",\"Expired\")))'\n    );\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\nfunction getSpreadsheet() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (ss) return ss;\n  if (SHEET_ID) return SpreadsheetApp.openById(SHEET_ID);\n  throw new Error('This script is not attached to a sheet. Open the sheet, choose Extensions > Apps Script, and paste the code there.');\n}\n\nfunction getSheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(SHEET_NAME);\n  if (!sh) sh = ss.insertSheet(SHEET_NAME);\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n    sh.setFrozenColumns(3);\n    sh.setColumnWidth(1, 120);\n    sh.setColumnWidth(2, 150);\n    sh.setColumnWidth(3, 190);\n    var status = sh.getRange('A2:A1000');\n    var rules = [\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Active').setBackground('#c8f0c0').setFontColor('#0b4d1b').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Expired').setBackground('#f9bebe').setFontColor('#7a1010').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Upcoming').setBackground('#f9dca4').setFontColor('#5b4300').setRanges([status]).build()\n    ];\n    sh.setConditionalFormatRules(rules);\n  }\n  return sh;\n}\n\nfunction parseDate(s) {\n  var m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(s || ''));\n  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : '';\n}\n\n// keeps numbers like 0987… as text so Sheets does not drop leading zeros\nfunction text(v) { return v === undefined || v === null ? '' : String(v); }\n\nfunction reply(msg) {\n  return ContentService.createTextOutput(msg);\n}\n";
+  var SCRIPT_TEXT = "/**\n * Jatayu SLA log\n * Paste this whole file into: Google Sheet > Extensions > Apps Script.\n * The secret word below is already set for you. Choose your own owner PIN further down.\n * Then deploy it as a Web app (Deploy > New deployment, or Manage deployments > New version).\n *\n * Tabs it keeps for you:\n *   Agreements  one row per agreement, with Active / Expired worked out automatically\n *   Payments    one row per monthly payment recorded from the website\n *   Script log  only appears if something went wrong\n */\n\n// 1) The secret word. The website already knows it; do not change it.\nvar SECRET = '__SECRET__';\n\n// 2) The owner PIN. It protects reading client details and recording payments.\n//    It is typed once on each of your own devices. It is NOT written into the website file.\nvar ADMIN_PIN = 'CHANGE-THIS-PIN';\n\n// 3) Tab names. They are created automatically.\nvar SHEET_NAME = 'Agreements';\nvar PAY_NAME = 'Payments';\n\n// 4) Only needed if this script was NOT made from the sheet's Extensions > Apps Script menu.\n//    Paste the sheet's ID here (the long text between /d/ and /edit in the sheet's link).\nvar SHEET_ID = '';\n\nvar HEAD = [\n  'Plan status',                       // A  formula: Active / Expired / Upcoming / No start date\n  'Record created on',                 // B  date and time the record was first made (never changes)\n  'Client / business',                 // C\n  'Business type',                     // D\n  'Contact number',                    // E\n  'Package',                           // F\n  'Monthly fee (₹)',                   // G\n  'Plan activation date',              // H  the starting date typed in the form\n  'Months paid',                       // I  formula: 1 + payments recorded for this client\n  'Paid till (last active day)',       // J  formula: activation date + months paid, minus one day\n  'Last payment date',                 // K  formula: activation date, or the latest recorded payment\n  'Next payment due',                  // L  formula: the day after \"Paid till\"\n  'Posts',                             // M\n  'Reels',                             // N\n  'Stories',                           // O\n  'Photo shoot',                       // P\n  'Page handling',                     // Q\n  'Customer support',                  // R\n  'Add-ons / other',                   // S\n  'Notice (days)',                     // T\n  'Customer support reply time',       // U\n  'Client signatory',                  // V\n  'Authorised signatory',              // W\n  'Last output',                       // X  PDF / Word / Print\n  'Last updated',                      // Y  date and time of the latest download or print\n  'Agreement ID'                       // Z  used to update the same row instead of adding a duplicate\n];\nvar PAY_HEAD = ['Payment date', 'Client / business', 'Amount (₹)', 'Note', 'Agreement ID', 'Recorded on'];\n\n// column numbers on the Agreements tab\nvar C = { STATUS: 1, CREATED: 2, CLIENT: 3, BIZ: 4, CONTACT: 5, PKG: 6, FEE: 7, START: 8, MONTHS: 9, TILL: 10,\n          LASTPAY: 11, NEXT: 12, SVC: 13, NOTICE: 20, HOURS: 21, SIGNC: 22, SIGNP: 23, OUT: 24, UPD: 25, ID: 26 };\n\n/* ------------------------------------------------------------------ web app entry points */\n\nfunction doGet(e) {\n  var p = (e && e.parameter) ? e.parameter : {};\n\n  // The website asks for the client list (owner only, needs the PIN)\n  if (p.action === 'clients') {\n    if (p.pin !== ADMIN_PIN) { note('Client list refused: wrong PIN'); return json({ ok: false, error: 'denied' }); }\n    try { return json({ ok: true, clients: listClients() }); }\n    catch (err) { return json({ ok: false, error: String(err) }); }\n  }\n\n  // Quick self-test from a browser:  <web app URL>?test=<your owner PIN>\n  if (p.test === ADMIN_PIN) {\n    try {\n      return reply(saveAgreement({\n        secret: SECRET, id: 'test-' + Date.now(), output: 'Test', client: 'TEST - you can delete this row',\n        start: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), services: []\n      }));\n    } catch (err) {\n      return reply('error: ' + err);\n    }\n  }\n  return ContentService.createTextOutput('Jatayu SLA log is running.');\n}\n\n// Run this ONCE from the editor (pick \"testRun\" in the top bar, press Run).\n// It asks for permission the first time, then adds a TEST row to your sheet.\nfunction testRun() {\n  Logger.log(saveAgreement({\n    secret: SECRET, id: 'test-' + Date.now(), output: 'Test', client: 'TEST - you can delete this row',\n    start: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), services: []\n  }));\n}\n\nfunction doPost(e) {\n  try {\n    if (!e || !e.postData || !e.postData.contents) { note('doPost was called with no data'); return reply('no data'); }\n    var d = JSON.parse(e.postData.contents);\n    var result = (d && d.action === 'payment') ? savePayment(d) : saveAgreement(d);\n    console.log('RESULT: ' + result);\n    return reply(result);\n  } catch (err) {\n    console.log('ERROR: ' + err);\n    note('ERROR: ' + err);\n    return reply('error: ' + err);\n  }\n}\n\n/* ------------------------------------------------------------------ one agreement */\n\nfunction saveAgreement(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    if (!allowed(d)) return 'denied';\n    if (!d.id) { console.log('NO ID in the request'); note('NO ID in the request'); return 'no id'; }\n\n    getPaySheet();                       // the formulas below look at the Payments tab, so it must exist\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    var isNew = !r;\n    if (isNew) r = Math.max(sh.getLastRow(), 1) + 1;\n\n    var services = (d.services || []);\n    while (services.length < 7) services.push('');\n    var now = new Date();\n    var idL = letter(C.ID);\n\n    // text stays text (set the format BEFORE writing)\n    sh.getRange(r, C.CONTACT).setNumberFormat('@');\n    sh.getRange(r, C.NOTICE, 1, 2).setNumberFormat('@');\n\n    // created on: written once, never changed after\n    if (isNew) sh.getRange(r, C.CREATED).setValue(now).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n\n    // client, business type, contact, package, fee, plan activation date\n    sh.getRange(r, C.CLIENT, 1, 6).setValues([[\n      d.client || '', d.bizType || '', text(d.contact), d.pkg || '', d.fee || '', parseDate(d.start)\n    ]]);\n    sh.getRange(r, C.START).setNumberFormat('dd mmm yyyy');\n\n    // services, terms, signatories, output, last updated, id\n    sh.getRange(r, C.SVC, 1, 14).setValues([[\n      services[0], services[1], services[2], services[3], services[4], services[5], services[6],\n      text(d.notice), text(d.hours), d.signClient || '', d.signProvider || '', d.output || '', now, String(d.id)\n    ]]);\n    sh.getRange(r, C.UPD).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n\n    // formulas\n    var H = letter(C.START) + r, I = letter(C.MONTHS) + r, J = letter(C.TILL) + r;\n    var paid = \"COUNTIF(\" + PAY_NAME + \"!$E$2:$E,\" + idL + r + \")\";\n    sh.getRange(r, C.MONTHS).setFormula('=1+' + paid);\n    sh.getRange(r, C.TILL).setFormula('=IF(' + H + '=\"\",\"\",EDATE(' + H + ',' + I + ')-1)').setNumberFormat('dd mmm yyyy');\n    sh.getRange(r, C.LASTPAY).setFormula(\n      '=IF(' + H + '=\"\",\"\",IF(' + paid + '=0,' + H + ',MAXIFS(' + PAY_NAME + '!$A$2:$A,' + PAY_NAME + '!$E$2:$E,' + idL + r + ')))'\n    ).setNumberFormat('dd mmm yyyy');\n    sh.getRange(r, C.NEXT).setFormula('=IF(' + J + '=\"\",\"\",' + J + '+1)').setNumberFormat('dd mmm yyyy');\n    sh.getRange(r, C.STATUS).setFormula(\n      '=IF(' + H + '=\"\",\"No start date\",IF(TODAY()<' + H + ',\"Upcoming\",IF(TODAY()<=' + J + ',\"Active\",\"Expired\")))'\n    );\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\n/* ------------------------------------------------------------------ one payment */\n\nfunction savePayment(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    if (d.pin !== ADMIN_PIN) { note('Payment refused: wrong PIN'); return 'denied'; }\n    var when = parseDate(d.date);\n    if (!d.id || !when) { note('PAYMENT without an id or a valid date'); return 'bad payment'; }\n\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    if (!r) { note('PAYMENT for an unknown agreement: ' + d.id); return 'unknown agreement'; }\n    var client = sh.getRange(r, C.CLIENT).getValue();\n\n    var pay = getPaySheet();\n    var last = pay.getLastRow();\n    var stamp = Utilities.formatDate(when, Session.getScriptTimeZone(), 'yyyy-MM-dd');\n    if (last >= 2) {\n      var rows = pay.getRange(2, 1, last - 1, 5).getValues();\n      for (var i = 0; i < rows.length; i++) {\n        var same = String(rows[i][4]) === String(d.id) &&\n                   rows[i][0] instanceof Date &&\n                   Utilities.formatDate(rows[i][0], Session.getScriptTimeZone(), 'yyyy-MM-dd') === stamp &&\n                   String(rows[i][2]) === text(d.amount);\n        if (same) return 'duplicate';   // the same payment sent twice is ignored\n      }\n    }\n    var nr = last + 1;\n    pay.getRange(nr, 3).setNumberFormat('@');\n    pay.getRange(nr, 1, 1, 6).setValues([[when, client, text(d.amount), d.note || '', String(d.id), new Date()]]);\n    pay.getRange(nr, 1).setNumberFormat('dd mmm yyyy');\n    pay.getRange(nr, 6).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\n/* ------------------------------------------------------------------ client list for the website */\n\nfunction listClients() {\n  var sh = getSheet();\n  var last = sh.getLastRow();\n  var out = [];\n  if (last < 2) return out;\n  var pays = readPayments();\n  var vals = sh.getRange(2, 1, last - 1, HEAD.length).getValues();\n  for (var i = 0; i < vals.length; i++) {\n    var v = vals[i];\n    var id = String(v[C.ID - 1] || '');\n    if (!id || id.indexOf('test-') === 0) continue;\n    var services = [];\n    for (var k = 0; k < 7; k++) services.push(String(v[C.SVC - 1 + k] || ''));\n    out.push({\n      id: id,\n      client: String(v[C.CLIENT - 1] || ''),\n      biz: String(v[C.BIZ - 1] || ''),\n      contact: String(v[C.CONTACT - 1] || ''),\n      pkg: String(v[C.PKG - 1] || ''),\n      fee: String(v[C.FEE - 1] || ''),\n      start: ymd(v[C.START - 1]),\n      months: v[C.MONTHS - 1] === '' ? '' : Number(v[C.MONTHS - 1]),\n      till: ymd(v[C.TILL - 1]),\n      lastPay: ymd(v[C.LASTPAY - 1]),\n      next: ymd(v[C.NEXT - 1]),\n      status: String(v[C.STATUS - 1] || ''),\n      services: services,\n      notice: String(v[C.NOTICE - 1] || ''),\n      hours: String(v[C.HOURS - 1] || ''),\n      signClient: String(v[C.SIGNC - 1] || ''),\n      signProvider: String(v[C.SIGNP - 1] || ''),\n      output: String(v[C.OUT - 1] || ''),\n      created: stamp(v[C.CREATED - 1]),\n      updated: stamp(v[C.UPD - 1]),\n      payments: pays[id] || []\n    });\n  }\n  return out;\n}\n\n// every recorded payment, grouped by agreement id, newest first\nfunction readPayments() {\n  var sh = getPaySheet();\n  var last = sh.getLastRow();\n  var map = {};\n  if (last < 2) return map;\n  var rows = sh.getRange(2, 1, last - 1, 5).getValues();\n  for (var i = 0; i < rows.length; i++) {\n    var id = String(rows[i][4] || '');\n    if (!id) continue;\n    (map[id] = map[id] || []).push({ date: ymd(rows[i][0]), amount: String(rows[i][2] || ''), note: String(rows[i][3] || '') });\n  }\n  Object.keys(map).forEach(function (k) { map[k].sort(function (a, b) { return a.date < b.date ? 1 : -1; }); });\n  return map;\n}\n\n/* ------------------------------------------------------------------ helpers */\n\nfunction allowed(d) {\n  if (d && d.secret === SECRET) return true;\n  // Shows up in Executions > (click the run) > log. Lengths only, never the words themselves.\n  var msg = 'DENIED: the website sent a secret word of length ' + (d && d.secret ? String(d.secret).length : 0) +\n            ' but this script expects length ' + SECRET.length + '. They must be exactly the same.';\n  console.log(msg); note(msg);\n  return false;\n}\n\nfunction findRow(sh, id) {\n  var last = sh.getLastRow();\n  if (last < 2) return 0;\n  var ids = sh.getRange(2, C.ID, last - 1, 1).getValues();\n  for (var i = 0; i < ids.length; i++) {\n    if (String(ids[i][0]) === String(id)) return i + 2;\n  }\n  return 0;\n}\n\nfunction getSpreadsheet() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (ss) return ss;\n  if (SHEET_ID) return SpreadsheetApp.openById(SHEET_ID);\n  throw new Error('This script is not attached to a sheet. Open the sheet, choose Extensions > Apps Script, and paste the code there.');\n}\n\nfunction getSheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(SHEET_NAME);\n  if (!sh) sh = ss.insertSheet(SHEET_NAME);\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n    sh.setFrozenColumns(3);\n    sh.setColumnWidth(1, 120);\n    sh.setColumnWidth(2, 150);\n    sh.setColumnWidth(3, 190);\n    var status = sh.getRange('A2:A1000');\n    var rules = [\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Active').setBackground('#c8f0c0').setFontColor('#0b4d1b').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Expired').setBackground('#f9bebe').setFontColor('#7a1010').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Upcoming').setBackground('#f9dca4').setFontColor('#5b4300').setRanges([status]).build()\n    ];\n    sh.setConditionalFormatRules(rules);\n  }\n  return sh;\n}\n\nfunction getPaySheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(PAY_NAME);\n  if (!sh) sh = ss.insertSheet(PAY_NAME);\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, PAY_HEAD.length).setValues([PAY_HEAD]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n    sh.setColumnWidth(2, 190);\n    sh.setColumnWidth(4, 220);\n  }\n  return sh;\n}\n\n// Writes a problem into a tab called \"Script log\" so you can read it right in the sheet.\nfunction note(msg) {\n  try {\n    var ss = getSpreadsheet();\n    var sh = ss.getSheetByName('Script log') || ss.insertSheet('Script log');\n    if (sh.getLastRow() === 0) sh.appendRow(['When', 'What happened']);\n    sh.appendRow([new Date(), String(msg)]);\n  } catch (x) {}\n}\n\nfunction parseDate(s) {\n  var m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(s || ''));\n  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : '';\n}\n\nfunction ymd(v) {\n  return (v instanceof Date) ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd') : '';\n}\n\nfunction stamp(v) {\n  return (v instanceof Date) ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') : '';\n}\n\n// A, B, ... Z for a column number\nfunction letter(n) { return String.fromCharCode(64 + n); }\n\n// keeps numbers like 0987... as text so Sheets does not drop leading zeros\nfunction text(v) { return v === undefined || v === null ? '' : String(v); }\n\nfunction reply(msg) { return ContentService.createTextOutput(msg); }\n\nfunction json(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\n";
   function newSecret(){
     var s = '';
     try{
@@ -21268,6 +21337,220 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     if(c.sheet && okSheetLink(c.sheet)){ open.href = c.sheet; open.hidden = false; } else { open.hidden = true; }
     renderSheetLine();
   }
+  /* ---------- clients dashboard (owner) ---------- */
+  var PIN_KEY = 'jatayu-sla-pin';
+  function getPin(){ try{ return localStorage.getItem(PIN_KEY) || ''; }catch(e){ return ''; } }
+  function setPin(p){ try{ if(p) localStorage.setItem(PIN_KEY, p); else localStorage.removeItem(PIN_KEY); }catch(e){} }
+  var clients = [], clientFilter = 'all', clientQuery = '', openId = null;
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var VIEWS = ['viewForm','viewReview','viewDrafts','viewSheet','viewClients','viewClient'];
+  function showOnly(id){ VIEWS.forEach(function(v){ $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
+  function fmtDay(s){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return '';
+    var p = s.split('-');
+    return p[2] + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0];
+  }
+  function fmtStamp(s){
+    var m = /^(\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2})$/.exec(s || '');
+    return m ? fmtDay(m[1]) + ', ' + m[2] + ':' + m[3] : '';
+  }
+  function todayYmd(){
+    var d = new Date(); var m = String(d.getMonth() + 1), day = String(d.getDate());
+    return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (day.length < 2 ? '0' + day : day);
+  }
+  function daysLeft(ymd){
+    var p = ymd.split('-'), t = new Date(+p[0], +p[1] - 1, +p[2]), n = new Date();
+    n.setHours(0, 0, 0, 0);
+    return Math.round((t - n) / 86400000);
+  }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function statusOf(c){ return c.status || 'No start date'; }
+  function badge(status){
+    var b = document.createElement('span');
+    b.className = 'badge ' + (/^(Active|Expired|Upcoming)$/.test(status) ? 's-' + status : 's-none');
+    b.textContent = status;
+    return b;
+  }
+  function kv(box, label, value){
+    var row = document.createElement('div'); row.className = 'kv';
+    var a = document.createElement('span'); a.textContent = label;
+    var b = document.createElement('span'); b.textContent = value === undefined || value === '' ? '—' : value;
+    row.appendChild(a); row.appendChild(b); box.appendChild(row);
+  }
+  function clear(box){ while(box.firstChild) box.removeChild(box.firstChild); }
+
+  function loadClients(pin){
+    var cfg = getCfg();
+    var url = cfg.url + (cfg.url.indexOf('?') > -1 ? '&' : '?') + 'action=clients&pin=' + encodeURIComponent(pin);
+    return fetch(url).then(function(r){ return r.json(); }).then(function(j){
+      if(j && j.error === 'denied'){ var e = new Error('denied'); e.denied = true; throw e; }
+      if(!j || !j.ok || !Array.isArray(j.clients)) throw new Error((j && j.error) || 'bad answer');
+      return j.clients;
+    });
+  }
+  function showPinCard(msg){
+    $('pinCard').hidden = false; $('clientsBody').hidden = true; $('pinInput').value = '';
+    setStatus(msg || '', !!msg);
+  }
+  function fetchAndShow(pin){
+    setStatus('Loading clients…');
+    return loadClients(pin).then(function(list){
+      setPin(pin); clients = list;
+      $('pinCard').hidden = true; $('clientsBody').hidden = false;
+      renderClients(); setStatus('');
+      return true;
+    }, function(err){
+      if(err && err.denied){ setPin(''); showPinCard('Wrong PIN. Try again.'); }
+      else { setStatus('Could not read the sheet. Check your internet and tap Refresh.', true); }
+      return false;
+    });
+  }
+  function showClients(){
+    if(!connected()){ setStatus('The Google Sheet is not connected.', true); return; }
+    showOnly('viewClients');
+    $('step').textContent = 'Clients';
+    $('clientsHead').focus();
+    var pin = getPin();
+    if(pin) fetchAndShow(pin); else showPinCard('');
+  }
+  function renderClients(){
+    var counts = {all: clients.length, Active: 0, Expired: 0, Upcoming: 0};
+    clients.forEach(function(c){ var s = statusOf(c); if(counts[s] !== undefined) counts[s]++; });
+    var chips = $('statusChips'); clear(chips);
+    [['all','All'],['Active','Active'],['Expired','Expired'],['Upcoming','Upcoming']].forEach(function(f){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
+      b.textContent = f[1] + ' (' + counts[f[0]] + ')';
+      b.setAttribute('aria-pressed', clientFilter === f[0] ? 'true' : 'false');
+      b.addEventListener('click', function(){ clientFilter = f[0]; renderClients(); });
+      chips.appendChild(b);
+    });
+    var q = clientQuery.trim().toLowerCase();
+    var order = {'Expired':0, 'Active':1, 'Upcoming':2, 'No start date':3};
+    var shown = clients.filter(function(c){
+      return (clientFilter === 'all' || statusOf(c) === clientFilter) && (!q || (c.client || '').toLowerCase().indexOf(q) > -1);
+    }).sort(function(a, b){
+      var d = (order[statusOf(a)] === undefined ? 9 : order[statusOf(a)]) - (order[statusOf(b)] === undefined ? 9 : order[statusOf(b)]);
+      return d || (a.client || '').localeCompare(b.client || '');
+    });
+    var box = $('clientList'); clear(box);
+    if(!shown.length){
+      var p = document.createElement('p'); p.className = 'hint';
+      p.textContent = clients.length ? 'No client matches.' : 'No clients yet. They appear here after you download an agreement.';
+      box.appendChild(p); return;
+    }
+    shown.forEach(function(c){
+      var row = document.createElement('button'); row.type = 'button'; row.className = 'clientRow';
+      var tx = document.createElement('span'); tx.className = 'tx';
+      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = c.client || 'Unnamed client';
+      var mt = document.createElement('span'); mt.className = 'mt';
+      var bits = [];
+      if(c.pkg) bits.push(c.pkg);
+      if(c.till){
+        var dl = daysLeft(c.till);
+        bits.push('paid till ' + fmtDay(c.till) + (statusOf(c) === 'Active' && dl >= 0 && dl <= 5 ? ' (due in ' + dl + (dl === 1 ? ' day)' : ' days)') : ''));
+      }
+      mt.textContent = bits.join(' · ');
+      tx.appendChild(nm); tx.appendChild(mt);
+      row.appendChild(tx); row.appendChild(badge(statusOf(c)));
+      row.addEventListener('click', function(){ showClient(c.id); });
+      box.appendChild(row);
+    });
+  }
+
+  function showClient(id){
+    var c = clients.filter(function(x){ return x.id === id; })[0];
+    if(!c) return;
+    openId = id;
+    showOnly('viewClient');
+    $('step').textContent = 'Client details';
+    renderClient(c);
+    $('payDate').value = todayYmd();
+    $('payAmount').value = String(c.fee || '').replace(/\s*\(.*\)\s*$/, '');
+    $('payNote').value = '';
+    setStatus('');
+    $('clientHead').focus();
+  }
+  function renderClient(c){
+    $('dName').textContent = c.client || 'Unnamed client';
+    var st = $('dStatus'); clear(st); st.appendChild(badge(statusOf(c)));
+    var plan = $('dPlan'); clear(plan);
+    kv(plan, 'Package', c.pkg);
+    kv(plan, 'Monthly fee', c.fee ? '₹ ' + c.fee : '');
+    kv(plan, 'Plan activation date', fmtDay(c.start));
+    kv(plan, 'Months paid', c.months === '' ? '' : String(c.months));
+    kv(plan, 'Paid till', fmtDay(c.till));
+    var nextTxt = fmtDay(c.next);
+    if(c.next){ var dl = daysLeft(c.next); nextTxt += dl > 0 ? ' (in ' + dl + (dl === 1 ? ' day)' : ' days)') : dl === 0 ? ' (today)' : ' (' + (-dl) + (dl === -1 ? ' day' : ' days') + ' ago)'; }
+    kv(plan, 'Next payment due', nextTxt);
+    kv(plan, 'Last payment date', fmtDay(c.lastPay));
+    var cl = $('dClient'); clear(cl);
+    kv(cl, 'Business type', c.biz);
+    kv(cl, 'Contact number', c.contact);
+    var sv = $('dServices'); clear(sv);
+    SERVICES.forEach(function(s, i){ kv(sv, s.name, (c.services && c.services[i]) || '—'); });
+    var tm = $('dTerms'); clear(tm);
+    kv(tm, 'Notice period', c.notice ? c.notice + ' days' : '');
+    kv(tm, 'Customer support reply time', c.hours);
+    kv(tm, 'Client signatory', c.signClient);
+    kv(tm, 'Authorised signatory', c.signProvider);
+    kv(tm, 'Last output', c.output);
+    kv(tm, 'Record created', fmtStamp(c.created));
+    kv(tm, 'Last updated', fmtStamp(c.updated));
+    var pays = $('dPays'); clear(pays);
+    if(!c.payments || !c.payments.length){
+      var p = document.createElement('p'); p.className = 'hint';
+      p.textContent = 'No payment recorded yet after the first month.';
+      pays.appendChild(p);
+    } else {
+      c.payments.forEach(function(x){ kv(pays, fmtDay(x.date), (x.amount ? '₹ ' + x.amount : '') + (x.note ? ' · ' + x.note : '')); });
+    }
+  }
+
+  $('clientsBtn').addEventListener('click', showClients);
+  $('gotoClients').addEventListener('click', showClients);
+  $('clientsBack').addEventListener('click', showForm);
+  $('clientsRefresh').addEventListener('click', function(){ var pin = getPin(); if(pin) fetchAndShow(pin); else showPinCard(''); });
+  $('clientsLock').addEventListener('click', function(){ setPin(''); showPinCard('PIN forgotten on this device.'); });
+  $('pinUnlock').addEventListener('click', function(){
+    var pin = $('pinInput').value.trim();
+    if(!pin){ setStatus('Type the PIN.', true); return; }
+    fetchAndShow(pin);
+  });
+  $('pinInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ $('pinUnlock').click(); } });
+  $('clientSearch').addEventListener('input', function(){ clientQuery = $('clientSearch').value; renderClients(); });
+  $('clientBack').addEventListener('click', function(){
+    showOnly('viewClients'); $('step').textContent = 'Clients'; renderClients(); setStatus('');
+  });
+
+  $('paySend').addEventListener('click', function(){
+    var c = clients.filter(function(x){ return x.id === openId; })[0];
+    if(!c) return;
+    var date = $('payDate').value, amount = $('payAmount').value.trim(), pin = getPin();
+    if(!pin){ setStatus('The PIN is missing. Go back and unlock the list again.', true); return; }
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ setStatus('Choose the payment date.', true); return; }
+    if(!amount){ setStatus('Type the amount received.', true); return; }
+    var cfg = getCfg(), btn = $('paySend'), before = c.till;
+    var item = {pin:pin, action:'payment', id:c.id, date:date, amount:amount, note:$('payNote').value.trim()};
+    btn.disabled = true; setStatus('Sending…');
+    fetch(cfg.url, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(item)})
+      .then(function(){ setStatus('Sent. Checking the sheet…'); return wait(4000); })
+      .then(function(){ return loadClients(pin); })
+      .then(function(list){
+        clients = list;
+        var after = list.filter(function(x){ return x.id === c.id; })[0];
+        if(after){ renderClient(after); }
+        if(after && after.till && after.till !== before){
+          setStatus('Done. ' + after.client + ' is now paid till ' + fmtDay(after.till) + '. Last payment ' + fmtDay(after.lastPay) + '.');
+          $('payNote').value = '';
+        } else {
+          setStatus('Sent, but the paid-till date did not move. If this exact payment (same date and amount) was already recorded, that is normal. Otherwise open the Script log tab in the sheet.', true);
+        }
+      }, function(err){
+        setStatus(err && err.denied ? 'The PIN was refused. Go back and unlock again.' : 'Could not reach the sheet. Check your internet and try again.', true);
+      })
+      .then(function(){ btn.disabled = false; });
+  });
+
   function showSheet(){
     var c = getCfg();
     if(!c.secret){ c.secret = newSecret(); saveCfg(c.url, c.secret); }
@@ -21350,7 +21633,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   var fromLink = SHEET_ENABLED && readSetupLink();
   renderSheetLine();
   if(fromLink){ setStatus('Google Sheet connected from the setup link.'); }
-  if(SHEET_ENABLED && ADMIN && !fromLink){ showSheet(); }
+  if(SHEET_ENABLED && ADMIN && !fromLink){ if(location.hash === '#clients'){ showClients(); } else { showSheet(); } }
   if(SHEET_ENABLED && connected()){ flushQueue().then(renderSheetLine); }
 
   $('printBtn').addEventListener('click', function(){ logToSheet('Print'); window.print(); });
