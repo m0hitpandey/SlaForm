@@ -20341,10 +20341,25 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       <span class="hint">Every time you download a PDF, a Word file or print, the agreement is added to your Google Sheet. The first column shows whether the plan is Active or Expired.</span>
     </div>
     <div class="card">
-      <label class="f">Web app link<input id="sheetUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
-      <label class="f">Secret word<input id="sheetSecret" type="text" autocomplete="off" placeholder="The same word you set in the script"></label>
-      <p class="hint">Client details go only to your own Google Sheet. This link and word stay on this device.</p>
+      <h2>Set up in 4 steps</h2>
+      <p class="hint"><strong>1.</strong> Make an empty Google Sheet.</p>
+      <div><a class="btn small" href="https://sheets.google.com/create" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Open a new Google Sheet</a></div>
+      <p class="hint"><strong>2.</strong> Copy the script, then in the sheet open Extensions → Apps Script, delete what is there, paste, and press Save.</p>
+      <div><button class="btn small primary" id="copyScript" type="button">Copy the script</button></div>
+      <details><summary class="hint" style="cursor:pointer">Copy button not working? Show the script</summary>
+        <textarea id="scriptBox" readonly rows="6" style="width:100%;margin-top:8px;font-family:monospace;font-size:12px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea>
+      </details>
+      <p class="hint"><strong>3.</strong> In Apps Script tap Deploy → New deployment → Web app. Set “Execute as: Me” and “Who has access: Anyone”. Tap Deploy, allow the permission, then copy the Web app URL.</p>
+      <p class="hint"><strong>4.</strong> Paste the URL here and tap Save.</p>
+      <label class="f">Web app URL<input id="sheetUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label class="f">Secret word (already filled in, no need to change)<input id="sheetSecret" type="text" autocomplete="off"></label>
+      <p class="hint">Client details go only to your own Google Sheet. The link and word stay on this device.</p>
       <div class="note" id="sheetQueue" hidden></div>
+    </div>
+    <div class="card" id="otherDevice" hidden>
+      <h2>Use it on another phone or laptop</h2>
+      <p class="hint">Copy a setup link, send it to yourself privately (for example on WhatsApp), and open it on the other device. It connects the sheet in one tap. Do not share this link with anyone else, because it contains your secret word.</p>
+      <div><button class="btn small" id="copyLink" type="button">Copy setup link</button></div>
     </div>
     <div class="status" id="status4" role="status" aria-live="polite"></div>
     <div class="actions bottom">
@@ -21168,9 +21183,62 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     $('sheetQueue').hidden = n === 0;
     $('sheetQueue').textContent = n ? n + ' agreement(s) waiting to be sent. They go out when you are online and tap Save here or download the next file.' : '';
   }
+  var SCRIPT_TEXT = "/**\n * Jatayu SLA log\n * Paste this whole file into: Google Sheet > Extensions > Apps Script.\n * Then deploy it as a Web app. The secret word below is already set for you.\n */\n\n// 1) The secret word. The website already knows it; do not change it.\nvar SECRET = '__SECRET__';\n\n// 2) The tab that will hold the log. It is created automatically.\nvar SHEET_NAME = 'Agreements';\n\nvar HEAD = [\n  'Plan status',                       // A  formula: Active / Expired / Upcoming / No start date\n  'Logged on',                         // B\n  'Client / business',                 // C\n  'Business type',                     // D\n  'Contact number',                    // E\n  'Package',                           // F\n  'Monthly fee (₹)',                   // G\n  'Start date',                        // H\n  'Months paid',                       // I  1 for a new agreement. Change it when the client renews.\n  'Expiry date (last active day)',     // J  formula: start date + months paid, minus one day\n  'Posts',                             // K\n  'Reels',                             // L\n  'Stories',                           // M\n  'Photo shoot',                       // N\n  'Page handling',                     // O\n  'Customer support',                  // P\n  'Add-ons / other',                   // Q\n  'Notice (days)',                     // R\n  'Support reply time',                // S\n  'Client signatory',                  // T\n  'Authorised signatory',              // U\n  'Last output',                       // V  PDF / Word / Print\n  'Agreement ID'                       // W  used to update the same row instead of adding a duplicate\n];\n\nfunction doGet() {\n  return ContentService.createTextOutput('Jatayu SLA log is running.');\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    var d = JSON.parse(e.postData.contents);\n    if (!d || d.secret !== SECRET) return reply('denied');\n    if (!d.id) return reply('no id');\n\n    var sh = getSheet();\n    var last = sh.getLastRow();\n    var r = 0;\n    if (last >= 2) {\n      var ids = sh.getRange(2, HEAD.length, last - 1, 1).getValues();\n      for (var i = 0; i < ids.length; i++) {\n        if (String(ids[i][0]) === String(d.id)) { r = i + 2; break; }\n      }\n    }\n    var isNew = !r;\n    if (isNew) r = last + 1;\n\n    var services = (d.services || []);\n    while (services.length < 7) services.push('');\n\n    // phone / numbers typed as text stay text (set the format BEFORE writing)\n    sh.getRange(r, 5).setNumberFormat('@');\n    sh.getRange(r, 18, 1, 2).setNumberFormat('@');\n\n    // B..H : logged on, client, business type, contact, package, fee, start date\n    sh.getRange(r, 2, 1, 7).setValues([[\n      new Date(), d.client || '', d.bizType || '', text(d.contact), d.pkg || '', d.fee || '', parseDate(d.start)\n    ]]);\n    sh.getRange(r, 8).setNumberFormat('dd mmm yyyy');\n    sh.getRange(r, 2).setNumberFormat('dd mmm yyyy, hh:mm');\n\n    // I : months paid (only set for a new row, so a renewal you typed in is never overwritten)\n    if (isNew) sh.getRange(r, 9).setValue(1);\n\n    // K..W : services, terms, signatories, output, id\n    sh.getRange(r, 11, 1, 13).setValues([[\n      services[0], services[1], services[2], services[3], services[4], services[5], services[6],\n      text(d.notice), text(d.hours), d.signClient || '', d.signProvider || '', d.output || '', String(d.id)\n    ]]);\n\n    // J : expiry date, A : plan status\n    sh.getRange(r, 10).setFormula('=IF(H' + r + '=\"\",\"\",EDATE(H' + r + ',I' + r + ')-1)').setNumberFormat('dd mmm yyyy');\n    sh.getRange(r, 1).setFormula(\n      '=IF(H' + r + '=\"\",\"No start date\",IF(TODAY()<H' + r + ',\"Upcoming\",IF(TODAY()<=J' + r + ',\"Active\",\"Expired\")))'\n    );\n    return reply('ok');\n  } catch (err) {\n    return reply('error: ' + err);\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\nfunction getSheet() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sh = ss.getSheetByName(SHEET_NAME);\n  if (!sh) sh = ss.insertSheet(SHEET_NAME);\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n    sh.setFrozenColumns(3);\n    sh.setColumnWidth(1, 120);\n    sh.setColumnWidth(2, 150);\n    sh.setColumnWidth(3, 190);\n    var status = sh.getRange('A2:A1000');\n    var rules = [\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Active').setBackground('#c8f0c0').setFontColor('#0b4d1b').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Expired').setBackground('#f9bebe').setFontColor('#7a1010').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Upcoming').setBackground('#f9dca4').setFontColor('#5b4300').setRanges([status]).build()\n    ];\n    sh.setConditionalFormatRules(rules);\n  }\n  return sh;\n}\n\nfunction parseDate(s) {\n  var m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(s || ''));\n  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : '';\n}\n\n// keeps numbers like 0987… as text so Sheets does not drop leading zeros\nfunction text(v) { return v === undefined || v === null ? '' : String(v); }\n\nfunction reply(msg) {\n  return ContentService.createTextOutput(msg);\n}\n";
+  function newSecret(){
+    var s = '';
+    try{
+      var a = new Uint8Array(10); (window.crypto || window.msCrypto).getRandomValues(a);
+      for(var i = 0; i < a.length; i++) s += (a[i] % 36).toString(36);
+    }catch(e){ s = Math.random().toString(36).slice(2, 12); }
+    return 'jatayu' + s;
+  }
+  function saveCfg(url, secret){ try{ localStorage.setItem(CFG_KEY, JSON.stringify({url:url, secret:secret})); return true; }catch(e){ return false; } }
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function scriptWithSecret(){
+    var secret = $('sheetSecret').value.trim();
+    if(!secret){ secret = newSecret(); $('sheetSecret').value = secret; saveCfg(getCfg().url, secret); }
+    return SCRIPT_TEXT.replace('__SECRET__', secret);
+  }
+  function setupLink(){
+    var c = getCfg();
+    return location.href.split('#')[0] + '#sheet=' + encodeURIComponent(c.url) + '&secret=' + encodeURIComponent(c.secret);
+  }
+  function readSetupLink(){
+    try{
+      var h = location.hash.replace(/^#/, '');
+      if(!h || h.indexOf('sheet=') !== 0) return;
+      var p = {};
+      h.split('&').forEach(function(kv){ var i = kv.indexOf('='); if(i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+      if(/^https:\/\/script\.google\.com\//.test(p.sheet || '') && (p.secret || '').length > 3){
+        if(saveCfg(p.sheet, p.secret)){
+          try{ history.replaceState(null, '', location.href.split('#')[0]); }catch(e){}
+          return true;
+        }
+      }
+    }catch(e){}
+    return false;
+  }
   function showSheet(){
     var c = getCfg();
+    if(!c.secret){ c.secret = newSecret(); saveCfg(c.url, c.secret); }
     $('sheetUrl').value = c.url; $('sheetSecret').value = c.secret;
+    $('scriptBox').value = SCRIPT_TEXT.replace('__SECRET__', c.secret);
+    $('otherDevice').hidden = !connected();
     renderSheetLine();
     $('viewForm').hidden = true; $('viewReview').hidden = true; $('viewDrafts').hidden = true; $('viewSheet').hidden = false;
     $('step').textContent = 'Google Sheet log';
@@ -21180,13 +21248,24 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   }
   $('sheetBtn').addEventListener('click', showSheet);
   $('sheetBack').addEventListener('click', showForm);
+  $('copyScript').addEventListener('click', function(){
+    copyText(scriptWithSecret()).then(function(ok){
+      setStatus(ok ? 'Script copied. Now paste it in Apps Script (step 2).' : 'Could not copy. Open “Show the script” below and copy it from the box.', !ok);
+    });
+  });
+  $('copyLink').addEventListener('click', function(){
+    if(!connected()){ setStatus('Save the Web app URL first.', true); return; }
+    copyText(setupLink()).then(function(ok){
+      setStatus(ok ? 'Setup link copied. Send it only to yourself.' : 'Could not copy the link on this device.', !ok);
+    });
+  });
   $('sheetSave').addEventListener('click', function(){
     var url = $('sheetUrl').value.trim(), secret = $('sheetSecret').value.trim();
     if(!/^https:\/\/script\.google\.com\//.test(url)){ setStatus('The link must start with https://script.google.com/', true); return; }
     if(!secret){ setStatus('Type the secret word you set in the script.', true); return; }
-    try{ localStorage.setItem(CFG_KEY, JSON.stringify({url:url, secret:secret})); }
-    catch(e){ setStatus('Could not save here. Your browser is blocking storage.', true); return; }
-    setStatus('Saved. Use Send a test row to check the connection.');
+    if(!saveCfg(url, secret)){ setStatus('Could not save here. Your browser is blocking storage.', true); return; }
+    $('otherDevice').hidden = false;
+    setStatus('Saved. Tap Send a test row to check the connection.');
     flushQueue().then(renderSheetLine);
     renderSheetLine();
   });
@@ -21214,7 +21293,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   pushToForm();
   render();
   renderDrafts();
+  var fromLink = SHEET_ENABLED && readSetupLink();
   renderSheetLine();
+  if(fromLink){ setStatus('Google Sheet connected from the setup link.'); }
   if(SHEET_ENABLED && connected()){ flushQueue().then(renderSheetLine); }
 
   $('printBtn').addEventListener('click', function(){ logToSheet('Print'); window.print(); });
