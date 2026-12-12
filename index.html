@@ -20279,8 +20279,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       <h2>Terms</h2>
       <div class="row2">
         <label class="f">Notice period (days)<input id="notice" type="text" inputmode="numeric" autocomplete="off"></label>
-        <label class="f">Support reply time (working hours)<input id="hours" type="text" autocomplete="off" placeholder="Hours, or Not Applicable"></label>
+        <label class="f">Customer support reply time (hours)<input id="hours" type="text" autocomplete="off" placeholder="Hours, or Not Applicable"></label>
       </div>
+      <p class="hint">Reply time is how fast we answer the client's own customers on the pages (comments and messages). It is written in the Customer support row. Keep Not Applicable if the package has no customer support.</p>
     </div>
 
     <div class="card">
@@ -20500,7 +20501,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     o.notice = '15';
     o.hours = 'Not Applicable';
     o.signProvider = 'Jatayu Digital Solutions';
-    o.rows = SERVICES.map(function(s){ return {inc:'', count:s.count, delivery:s.delivery}; });
+    o.rows = SERVICES.map(function(s){ return {inc: s.name === 'Add-ons / other' ? 'no' : '', count:s.count, delivery:s.delivery}; });
     return o;
   }
   var state = blankState();
