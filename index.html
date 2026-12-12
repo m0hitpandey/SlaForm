@@ -20338,11 +20338,13 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   <div class="page" id="viewSheet" hidden>
     <div class="reviewHead" id="sheetHead" tabindex="-1">
       <strong>Google Sheet log</strong>
-      <span class="hint">Every time you download a PDF, a Word file or print, the agreement is added to your Google Sheet. The first column shows whether the plan is Active or Expired.</span>
+      <span class="hint">For the owner only. Staff and clients never see this page. Every PDF, Word file or print is added to your Google Sheet, and the first column shows Active or Expired.</span>
     </div>
     <div class="card" id="connectedCard" hidden>
       <h2>Connected</h2>
       <p class="hint">Every PDF, Word file or print is added to your Google Sheet automatically. You do not need to set anything up again.</p>
+      <p class="hint">To make every phone and laptop log by itself, with nothing to set up there, send the two details below to the person who maintains the site. They are built into the page once.</p>
+      <div><button class="btn small" id="copyBoth" type="button">Copy the two details</button></div>
       <div><a class="btn small primary" id="openSheetLink" href="#" target="_blank" rel="noopener" hidden style="display:inline-block;text-decoration:none">Open my Google Sheet</a></div>
     </div>
 
@@ -21125,10 +21127,13 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   /* ---------- Google Sheet log (only in the standalone page; a published artifact cannot reach other sites) ---------- */
   var SHEET_ENABLED = true;
   var CFG_KEY = 'jatayu-sla-sheet', QUEUE_KEY = 'jatayu-sla-sheet-queue';
+  var DEFAULT_CFG = {"url": "https://script.google.com/macros/s/AKfycbx5xdZQwKVB6osf9FTQT1zYFa3EeLBKP537LN6257M6lzSM7N3Axtptn85fN0pm_sHg/exec", "secret": "Jatayu@123@"};   /* filled in at build time so every device logs without setup */
+  var ADMIN = (location.hash === '#setup');
   var logId = null;
   function getCfg(){
-    try{ var c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); return {url: String(c.url || ''), secret: String(c.secret || ''), sheet: String(c.sheet || '')}; }
-    catch(e){ return {url:'', secret:'', sheet:''}; }
+    var c = {};
+    try{ c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}') || {}; }catch(e){ c = {}; }
+    return {url: String(c.url || DEFAULT_CFG.url), secret: String(c.secret || DEFAULT_CFG.secret), sheet: String(c.sheet || '')};
   }
   function okSheetLink(u){ return /^https:\/\/docs\.google\.com\/spreadsheets\//.test(u); }
   function readQueue(){
@@ -21179,12 +21184,12 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     q.push(item); writeQueue(q);
     return flushQueue().then(function(ok){
       renderSheetLine();
-      return ok ? ' Added to your Google Sheet.' : ' Could not reach Google Sheet now. It will be sent next time you are online.';
-    }, function(){ renderSheetLine(); return ' Could not reach Google Sheet now. It will be sent next time you are online.'; });
+      return !ADMIN ? '' : ok ? ' Added to your Google Sheet.' : ' Could not reach Google Sheet now. It will be sent next time you are online.';
+    }, function(){ renderSheetLine(); return ADMIN ? ' Could not reach Google Sheet now. It will be sent next time you are online.' : ''; });
   }
   function renderSheetLine(){
-    $('sheetLine').hidden = !SHEET_ENABLED;
-    if(!SHEET_ENABLED) return;
+    $('sheetLine').hidden = !(SHEET_ENABLED && ADMIN);
+    if(!(SHEET_ENABLED && ADMIN)) return;
     var n = readQueue().length;
     $('sheetText').textContent = connected()
       ? 'Google Sheet log: connected.' + (n ? ' ' + n + ' waiting to be sent.' : '')
@@ -21272,6 +21277,13 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       setStatus(ok ? 'Script copied. Now paste it in Apps Script (step 2).' : 'Could not copy. Open “Show the script” below and copy it from the box.', !ok);
     });
   });
+  $('copyBoth').addEventListener('click', function(){
+    var c = getCfg();
+    if(!connected()){ setStatus('Save the Web app URL first.', true); return; }
+    copyText('Web app URL: ' + c.url + '\nSecret word: ' + c.secret).then(function(ok){
+      setStatus(ok ? 'Copied. Send it only to the person who maintains the site.' : 'Could not copy on this device.', !ok);
+    });
+  });
   $('copyLink').addEventListener('click', function(){
     if(!connected()){ setStatus('Save the Web app URL first.', true); return; }
     copyText(setupLink()).then(function(ok){
@@ -21323,6 +21335,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   var fromLink = SHEET_ENABLED && readSetupLink();
   renderSheetLine();
   if(fromLink){ setStatus('Google Sheet connected from the setup link.'); }
+  if(SHEET_ENABLED && ADMIN && !fromLink){ showSheet(); }
   if(SHEET_ENABLED && connected()){ flushQueue().then(renderSheetLine); }
 
   $('printBtn').addEventListener('click', function(){ logToSheet('Print'); window.print(); });
