@@ -22573,6 +22573,11 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
 .btn{border-radius:12px}
 .reviewHead strong{font-size:20px}
 .fileRow{display:flex;flex-wrap:wrap;gap:8px}
+.paper4{width:480px;transform-origin:top left}
+#scaler4{overflow:hidden;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);margin:0 auto}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.siteFooter{max-width:680px;margin:8px auto 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
 .pane{display:flex;flex-direction:column;gap:16px}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px}
 .tab{border:0;background:transparent;border-radius:10px;padding:10px 6px;font-weight:600;font-size:14px;cursor:pointer;color:var(--muted);min-height:44px}
@@ -22589,7 +22594,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
 @media print{
   @page{size:A4;margin:0}
   html,body{background:#ffffff}
-  body::before,.bar,.stepper,main > .page:not(#viewDone){display:none !important}
+  body::before,.bar,.stepper,.siteFooter,main > .page:not(#viewDone){display:none !important}
   #viewDone{max-width:none;padding:0;display:block}
   #viewDone > *:not(#scaler3):not(#receiptPageWrap){display:none !important}
   #scaler3{width:794px !important;height:1120px !important;border:0;box-shadow:none;border-radius:0;margin:0}
@@ -22615,7 +22620,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     <li id="st0">Details</li>
     <li id="st1">Review</li>
     <li id="st2">Payment</li>
-    <li id="st3">Download</li>
+    <li id="st3">Confirmed</li>
   </ol>
 </nav>
 
@@ -22628,12 +22633,17 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     </div>
     <button class="homeCard" id="homeForm" type="button">
       <span class="hcIcon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h4"></path></svg></span>
-      <span class="hcText"><strong>SLA Form</strong><span>Fill a new agreement, collect the first payment, then download and share it.</span></span>
+      <span class="hcText"><strong>SLA Form</strong><span>Fill a new agreement. It is confirmed when the first payment is received. Then download and share it.</span></span>
       <span class="hcGo" aria-hidden="true">›</span>
     </button>
     <button class="homeCard" id="homeClients" type="button">
       <span class="hcIcon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"></path><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"></path><path d="M18 14.8c1.9.7 3.2 2.5 3.5 5.2"></path></svg></span>
       <span class="hcText"><strong>Clients</strong><span id="homeClientsText">See every client, their plan and payment history, and record a new payment.</span></span>
+      <span class="hcGo" aria-hidden="true">›</span>
+    </button>
+    <button class="homeCard" id="homePlans" type="button">
+      <span class="hcIcon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.2"></circle></svg></span>
+      <span class="hcText"><strong>Plan prices</strong><span>See every plan and price, the 20% first-month offer, and download or share the brochure.</span></span>
       <span class="hcGo" aria-hidden="true">›</span>
     </button>
     <div class="status" id="status0" role="status" aria-live="polite"></div>
@@ -22695,7 +22705,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
 
     <div class="card">
       <h2>Signatures</h2>
-      <p class="hint">Take a clear photo of the signature on white paper and upload it. It lands on the signature line. Leave it empty to sign on paper after printing.</p>
+      <p class="hint">Take a clear photo of the signature on white paper and upload it. It lands on the signature line. Leave it empty to sign on paper after printing. The Service Provider signature is added by default; use Remove to take it off or upload another one.</p>
       <div class="svc">
         <div class="name">Client</div>
         <label class="f">Name<input id="signClient" type="text" autocomplete="off"></label>
@@ -22827,6 +22837,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       <button class="tab" role="tab" id="tab2" aria-selected="false" aria-controls="pane2" type="button">Record payment</button>
     </div>
     <div class="pane" id="pane0" role="tabpanel" aria-labelledby="tab0">
+      <div class="card"><h2>Agreement</h2><div id="dAgreement"></div></div>
       <div class="card"><h2>Plan</h2><div id="dPlan"></div></div>
       <div class="card"><h2>Client</h2><div id="dClient"></div></div>
       <div class="card"><h2>Services</h2><div id="dServices"></div></div>
@@ -22889,6 +22900,22 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     <div class="status" id="status6" role="status" aria-live="polite"></div>
     <div class="actions bottom">
       <button class="btn" id="clientBack" type="button">Back to clients</button>
+    </div>
+  </div>
+
+  <!-- ================= PLAN PRICES ================= -->
+  <div class="page review" id="viewPlans" hidden>
+    <div class="reviewHead" id="plansHead" tabindex="-1">
+      <strong>Plan prices</strong>
+      <span class="hint">All plans and prices, with the first-month offer. Download it as a picture or a PDF, or share it with a client.</span>
+    </div>
+    <div id="scaler4"><div id="paper4" class="paper4"></div></div>
+    <div class="status" id="status8" role="status" aria-live="polite"></div>
+    <div class="actions bottom">
+      <button class="btn" id="plansBack" type="button">Back to home</button>
+      <button class="btn" id="plansShare" type="button">Share…</button>
+      <button class="btn" id="plansPng" type="button">Download PNG</button>
+      <button class="btn primary" id="plansPdf" type="button">Download PDF</button>
     </div>
   </div>
 
@@ -22981,6 +23008,11 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       <strong>First payment</strong>
       <span class="hint">Show the QR so the client can pay the first month. Then note that it was received. That adds a receipt as page 2.</span>
     </div>
+    <div class="card" id="offerCard" hidden>
+      <h2>First-month offer</h2>
+      <label class="chk"><input type="checkbox" id="firstOffer"><span>20% off the first month (one time)</span></label>
+      <p class="hint" id="offerHint"></p>
+    </div>
     <div class="card" id="suCard">
       <h2>Ask for payment (UPI)</h2>
       <label class="f">UPI ID to receive this payment<input id="suId" type="text" autocomplete="off" placeholder="name@bank" autocapitalize="none" spellcheck="false"></label>
@@ -22997,12 +23029,13 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     </div>
         <div class="card" id="firstPayCard">
       <h2>Payment received with this agreement</h2>
-      <label class="f">First payment received?
+      <label class="f">Has the first payment been received?
         <select id="firstRecv">
-          <option value="yes">Yes, add a receipt as page 2</option>
-          <option value="no">No, not received yet</option>
+          <option value="no">Not yet</option>
+          <option value="yes">Yes, it has been received</option>
         </select>
       </label>
+      <p class="hint" id="payGateHint"></p>
       <div id="firstFields" style="display:flex;flex-direction:column;gap:12px">
         <div class="row2">
           <label class="f">Amount received (₹)<input id="firstAmount" type="text" inputmode="numeric" autocomplete="off" aria-describedby="firstErr"></label>
@@ -23012,20 +23045,29 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
         <p class="hint" id="firstPeriodHint"></p>
         <span class="err" id="firstErr" role="alert"></span>
       </div>
-      <p class="hint">This is the payment for the first month. It adds a receipt as page 2 of the PDF and Word file, and it shows under this client in Clients.</p>
+      <p class="hint">This is the payment for the first month. The agreement is confirmed only after it is received. The receipt becomes page 2 of the PDF and the Word file, and it shows under this client in Clients.</p>
     </div>
     <div class="status" id="status7" role="status" aria-live="polite"></div>
     <div class="actions bottom">
       <button class="btn" id="payBack" type="button">Back to review</button>
-      <button class="btn primary" id="payNext" type="button">Next: Download and share</button>
+      <button class="btn" id="payDraft" type="button">Save as draft</button>
+      <button class="btn primary" id="payNext" type="button">Confirm agreement</button>
     </div>
   </div>
 
   <!-- ================= STEP 4: DOWNLOAD AND SHARE ================= -->
   <div class="page review" id="viewDone" hidden>
     <div class="reviewHead" id="doneHead" tabindex="-1">
-      <strong>Download and share</strong>
+      <strong>Agreement confirmed</strong>
       <span class="hint" id="doneHint"></span>
+    </div>
+    <div class="card" id="copyCard" hidden>
+      <h2>Saved copy</h2>
+      <p class="hint" id="copyText"></p>
+      <div class="actions">
+        <a class="btn small primary" id="copyOpen" href="#" target="_blank" rel="noopener" hidden style="text-decoration:none">Open saved agreement</a>
+        <button class="btn small" id="copyRetry" type="button" hidden>Try again</button>
+      </div>
     </div>
     <p class="pageLabel" id="pageLabel1">Agreement</p>
     <div id="scaler3"><div id="paper3" class="paper3"></div></div>
@@ -23044,6 +23086,8 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     </div>
   </div>
 </main>
+
+<footer class="siteFooter">© <span id="yr"></span> Jatayu Digital Solutions. All rights reserved.</footer>
 
 <script>
 (function(){
@@ -23080,19 +23124,24 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     o.notice = '15';
     o.hours = 'Not Applicable';
     o.signProvider = 'Jatayu Digital Solutions';
-    o.firstRecv = 'yes';
+    o.firstRecv = 'no';
+    o.offer = 'yes';
+    o.copySent = '';
     o.firstDate = todayYmd();
     o.receiptNo = '';
     o.rows = SERVICES.map(function(s){ return {inc: s.name === 'Add-ons / other' ? 'no' : '', count:s.count, delivery:s.delivery}; });
     return o;
   }
   var state = blankState();
-  var sig = {client:null, provider:null};
+  /* the Service Provider's signature, added to every new agreement (it can be removed or replaced) */
+  var DEFAULT_SIG = 'data:image/png;base64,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';
+  function freshSig(){ return {client:null, provider:DEFAULT_SIG}; }
+  var sig = freshSig();
   var dirty = false;
 
   /* ---------- status line (shown on whichever page is open) ---------- */
   function setStatus(t, bad){
-    ['status0','status','status1','status2','status3','status4','status5','status6','status7'].forEach(function(id){
+    ['status0','status','status1','status2','status3','status4','status5','status6','status7','status8'].forEach(function(id){
       var el = $(id); el.textContent = t || ''; el.className = 'status' + (bad ? ' bad' : '');
     });
   }
@@ -23169,15 +23218,21 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   /* ---------- inputs ---------- */
   ['client','bizType','pkgCustom','fee','start','notice','hours','signClient','signProvider','signClientDate','signProviderDate','firstAmount','firstDate','firstNote'].forEach(function(k){
     $(k).addEventListener('input', function(){
-      var prev = state[k];
+      var prev = state[k], prevDef = defaultFirstAmount();
       state[k] = $(k).value;
       if(k === 'client') clearErr('client');
       if(k === 'pkgCustom') clearErr('pkg');
-      if(k === 'fee' && (!state.firstAmount || state.firstAmount === prev)){ state.firstAmount = state.fee; $('firstAmount').value = state.fee; }
+      if(k === 'fee' && (!state.firstAmount || state.firstAmount === prevDef)){ state.firstAmount = defaultFirstAmount(); $('firstAmount').value = state.firstAmount; }
       if(k === 'firstAmount' || k === 'firstDate' || k === 'start') $('firstErr').textContent = '';
       if(k === 'start') $('startErr').textContent = '';
       touch();
     });
+  });
+  $('firstOffer').addEventListener('change', function(){
+    var prevDef = defaultFirstAmount();
+    state.offer = $('firstOffer').checked ? 'yes' : 'no';
+    if(!state.firstAmount || state.firstAmount === prevDef){ state.firstAmount = defaultFirstAmount(); $('firstAmount').value = state.firstAmount; }
+    touch(); slaUpi.refresh();
   });
   $('firstRecv').addEventListener('change', function(){ state.firstRecv = $('firstRecv').value; $('firstErr').textContent = ''; touch(); });
   $('contact').addEventListener('input', function(){
@@ -23186,11 +23241,11 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     phoneMsg(); touch();
   });
   $('pkg').addEventListener('change', function(){
+    var prevDef = defaultFirstAmount();   /* worked out before the package changes */
     state.pkg = $('pkg').value;
     clearErr('pkg');
-    var prevFee = state.fee;
     if(PACKAGES[state.pkg]){ state.fee = PACKAGES[state.pkg]; }
-    if(!state.firstAmount || state.firstAmount === prevFee) state.firstAmount = state.fee;
+    if(!state.firstAmount || state.firstAmount === prevDef) state.firstAmount = defaultFirstAmount();
     if(PLANS[state.pkg]){
       PLANS[state.pkg].forEach(function(p, i){ state.rows[i].inc = p[0]; state.rows[i].count = p[1]; });
     }
@@ -23200,6 +23255,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   function pushToForm(){
     TEXT_KEYS.forEach(function(k){ $(k).value = state[k]; });
     state.rows.forEach(function(r,i){ $('inc'+i).value = r.inc; $('cnt'+i).value = r.count; $('del'+i).value = r.delivery; syncSvc(i); });
+    $('firstOffer').checked = state.offer === 'yes';
     phoneMsg();
   }
   function touch(){ dirty = true; render(); }
@@ -23229,7 +23285,10 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   }
   function validatePayment(){
     $('firstErr').textContent = '';
-    if(state.firstRecv !== 'yes') return null;
+    if(state.firstRecv !== 'yes'){
+      $('firstErr').textContent = 'The agreement is confirmed only after the first payment is received. Choose “Yes, it has been received” once the payment is in, or save this as a draft and come back.';
+      return $('firstRecv');
+    }
     var rx = /^\d{4}-\d{2}-\d{2}$/, msg = '', where = null;
     if(!rx.test(state.start)){ msg = 'The starting date is missing. Go back and choose it.'; where = $('firstAmount'); }
     else if(!numAmount(cleanAmount(state.firstAmount || state.fee))){ msg = 'Type the amount received, or choose No if it is not received yet.'; where = $('firstAmount'); }
@@ -23260,6 +23319,21 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     return delivery;
   }
   /* ---------- the first payment: receipt for page 2 ---------- */
+  var OFFER_PCT = 20;
+  function inr(n){ return n.toLocaleString('en-IN'); }
+  function offerEligible(){ return !!PACKAGES[state.pkg] && state.pkg !== 'Basic'; }
+  function offerOn(){ return offerEligible() && state.offer === 'yes'; }
+  function offerPrice(feeStr){
+    var n = parseFloat(String(feeStr || '').replace(/[^0-9.]/g, ''));
+    if(isNaN(n) || n <= 0) return null;
+    var d = Math.round(n * OFFER_PCT / 100);
+    return {fee:n, off:d, pay:n - d};
+  }
+  function defaultFirstAmount(){
+    var fee = cleanAmount(state.fee);
+    if(offerOn()){ var o = offerPrice(fee); if(o) return inr(o.pay); }
+    return fee;
+  }
   function cleanAmount(a){ return String(a || '').replace(/\s*\(.*\)\s*$/, '').trim(); }
   function newReceiptNo(dateYmd){
     var d = /^\d{4}-\d{2}-\d{2}$/.test(dateYmd || '') ? dateYmd : todayYmd();
@@ -23270,6 +23344,13 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     }catch(e){ for(var j = 0; j < 4; j++) s += letters.charAt(Math.floor(Math.random() * letters.length)); }
     return 'JDS-' + d.slice(2, 4) + d.slice(5, 7) + d.slice(8, 10) + '-' + s;
   }
+  /* the note on the first payment also says when the offer was used */
+  function firstNoteText(amount){
+    var parts = [state.firstNote.trim()];
+    var o = offerPrice(cleanAmount(state.fee));
+    if(offerOn() && o && cleanAmount(amount) === inr(o.pay)) parts.push('First-month offer: ' + OFFER_PCT + '% off (plan fee ₹' + inr(o.fee) + ')');
+    return parts.filter(Boolean).join(' · ');
+  }
   function firstPaymentData(){
     var rx = /^\d{4}-\d{2}-\d{2}$/;
     if(state.firstRecv !== 'yes') return null;
@@ -23278,10 +23359,28 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     if(!state.receiptNo) state.receiptNo = newReceiptNo(state.firstDate);
     return {
       c: {client: state.client, contact: state.contact, pkg: state.pkg === 'Custom' ? state.pkgCustom : state.pkg},
-      p: {receipt: state.receiptNo, date: state.firstDate, from: state.start, to: monthEnd(state.start), amount: amount, note: state.firstNote}
+      p: {receipt: state.receiptNo, date: state.firstDate, from: state.start, to: monthEnd(state.start), amount: amount, note: firstNoteText(amount)}
     };
   }
+  function updateOfferCard(){
+    var card = $('offerCard'), ok = offerEligible();
+    card.hidden = !ok;
+    if(!ok) return;
+    var o = offerPrice(cleanAmount(state.fee));
+    $('offerHint').textContent = !o ? '' : (state.offer === 'yes'
+      ? 'Plan fee ₹' + inr(o.fee) + ' less ' + OFFER_PCT + '% (₹' + inr(o.off) + ') = ₹' + inr(o.pay) + ' for the first month. From the second month the fee is ₹' + inr(o.fee) + '.'
+      : 'Offer not applied. The first month is the full plan fee of ₹' + inr(o.fee) + '.');
+  }
+  function updatePayGate(){
+    updateOfferCard();
+    var ok = state.firstRecv === 'yes';
+    var b = $('payNext');
+    b.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    b.style.opacity = ok ? '' : '.55';
+    $('payGateHint').textContent = ok ? 'Fill the amount and the date, then tap Confirm agreement.' : 'Waiting for the first payment. The agreement is not confirmed until it is received.';
+  }
   function renderReceiptPage(){
+    updatePayGate();
     $('firstFields').hidden = state.firstRecv !== 'yes';
     $('firstPeriodHint').textContent = /^\d{4}-\d{2}-\d{2}$/.test(state.start)
       ? 'Covers ' + fmtDay(state.start) + ' to ' + fmtDay(monthEnd(state.start)) + ' (the first month).'
@@ -23428,6 +23527,8 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     TEXT_KEYS.forEach(function(k){ if(typeof s[k] === 'string') base[k] = s[k]; });
     base.contact = cleanPhone(base.contact);
     if(typeof s.receiptNo === 'string') base.receiptNo = s.receiptNo;
+    if(s.copySent === 'yes') base.copySent = 'yes';
+    if(s.offer === 'yes' || s.offer === 'no') base.offer = s.offer;
     if(Array.isArray(s.rows) && s.rows.length === SERVICES.length){
       base.rows = s.rows.map(function(r, i){
         return {
@@ -23438,8 +23539,12 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       });
     }
     state = base;
-    sig = {client: null, provider: null};
-    if(d.sig){ if(isPng(d.sig.client)) sig.client = d.sig.client; if(isPng(d.sig.provider)) sig.provider = d.sig.provider; }
+    sig = freshSig();
+    if(d.sig){
+      if(isPng(d.sig.client)) sig.client = d.sig.client;
+      if(isPng(d.sig.provider)) sig.provider = d.sig.provider;
+      else if(d.sig.noProvider) sig.provider = null;
+    }
   }
   function when(ts){
     try{ return new Date(ts).toLocaleString([], {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}); }catch(e){ return ''; }
@@ -23516,7 +23621,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   function saveDraft(){
     var name = (state.client || '').trim() || 'Untitled draft';
     var id = currentId || newId();
-    var pack = {id:id, name:name, savedAt:Date.now(), state:state, sig:sig};
+    var pack = {id:id, name:name, savedAt:Date.now(), state:state, sig:{client:sig.client, provider:sig.provider, noProvider:!sig.provider}};
     function put(p){
       var list = readDrafts().filter(function(x){ return x.id !== id; });
       list.push(p);
@@ -23543,7 +23648,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       return;
     }
     b.dataset.sure = ''; b.textContent = 'Clear form';
-    state = blankState(); sig = {client:null, provider:null}; setCurrent(null); logId = null;
+    state = blankState(); sig = freshSig(); setCurrent(null); logId = null;
     $('sigClientFile').value = ''; $('sigProviderFile').value = '';
     clearErr('client'); clearErr('pkg');
     pushToForm(); dirty = false; render(); renderDrafts(); setStatus('New blank form. Saved drafts are not touched.');
@@ -23551,7 +23656,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
 
   /* ---------- screens ---------- */
   var paper = $('paper'), PW = 794, PH = 1120;
-  var ALL_VIEWS = ['viewHome','viewForm','viewReview','viewPayStep','viewDone','viewDrafts','viewSheet','viewClients','viewClient'];
+  var ALL_VIEWS = ['viewHome','viewPlans','viewForm','viewReview','viewPayStep','viewDone','viewDrafts','viewSheet','viewClients','viewClient'];
   var STEP_OF = {viewForm:0, viewReview:1, viewPayStep:2, viewDone:3};
   function go(id, label){
     ALL_VIEWS.forEach(function(v){ $(v).hidden = v !== id; });
@@ -23571,17 +23676,19 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   }
   function showOnly(id){ go(id); }
   function fit(){
-    [['scaler','paper'], ['scaler3','paper3'], ['scaler2','paper2']].forEach(function(pair){
+    [['scaler','paper'], ['scaler3','paper3'], ['scaler2','paper2'], ['scaler4','paper4']].forEach(function(pair){
       var sc = $(pair[0]), pp = $(pair[1]);
       var col = sc.parentElement.clientWidth - 40;
       if(col <= 0) return;
-      var s = Math.max(0.3, Math.min(1, col / PW));
-      sc.style.width = Math.round(PW * s) + 'px';
-      sc.style.height = Math.round(PH * s) + 'px';
+      var pw = pp.offsetWidth || PW, ph = pp.offsetHeight || PH;
+      var s = Math.max(0.3, Math.min(1, col / pw));
+      sc.style.width = Math.round(pw * s) + 'px';
+      sc.style.height = Math.round(ph * s) + 'px';
       pp.style.transform = 'scale(' + s + ')';
     });
   }
   window.addEventListener('resize', fit);
+  try{ $('yr').textContent = String(new Date().getFullYear()); }catch(e){}
 
   function updateHome(){
     var ok = SHEET_ENABLED && connected(), b = $('homeClients');
@@ -23590,6 +23697,143 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       ? 'See every client, their plan and payment history, and record a new payment.'
       : (SHEET_ENABLED ? 'Not connected to the Google Sheet yet.' : 'Available on the main site, which is connected to the Google Sheet.');
   }
+  /* ---------- plan prices (the brochure) ---------- */
+  var PLAN_INFO = [
+    {name:'Basic',    sub:'Instagram only',      fee:'2,499', lines:['5 Reels','5 Posts','10 Stories'], offer:false},
+    {name:'Standard', sub:'Instagram + Facebook', fee:'3,499', lines:['8 Reels','8 Posts & Stories','1 Shoot'], offer:true},
+    {name:'Growth',   sub:'Instagram + Facebook', fee:'4,499', lines:['6 Reels with shoot','6 Posts & Stories','Page growth and handling'], offer:true},
+    {name:'Pro',      sub:'Instagram + Facebook', fee:'5,499', lines:['Page handling','10 Reels','12 Posts & Stories','3 Shoots'], offer:true}
+  ];
+  var ADVANCE_INFO = {name:'Advance', sub:'Instagram + Facebook + Customer Support', fee:'9,999', lines:['Page handling','12 Reels','15 Posts & Stories','4 Shoots','Customer support via Web, Google Business and WhatsApp Business']};
+  var ADDONS = [['Per Poster','₹99'], ['Per Reel Edit','₹249'], ['Per Shoot','₹299'], ['Logo Design','₹499']];
+  function buildPlanPoster(){
+    var INK = '#15261e', MUTED = '#5d6e64', G = '#1f6f4a', SOFT = '#e6f0ea', LINE = '#dde4de', DARK = '#14442f';
+    var SG = "font-family:'Space Grotesk',sans-serif;";
+    var root = el('div', 'width:480px;box-sizing:border-box;padding:30px 28px 26px;background:#f5f7f5;color:' + INK + ';font-family:Inter,sans-serif;display:flex;flex-direction:column;gap:16px');
+    root.appendChild(el('div', SG + 'font-weight:700;font-size:12px;letter-spacing:0.22em;text-transform:uppercase', 'Jatayu Digital Solutions'));
+    root.appendChild(el('div', SG + 'font-weight:700;font-size:31px;line-height:1.08;letter-spacing:-0.01em', 'Social media plans that grow your business'));
+    root.appendChild(el('div', 'font-size:14px;line-height:1.45;color:' + MUTED, 'Monthly packages for Instagram, Facebook and Websites. Pick the plan that fits your business.'));
+
+    var ob = el('div', 'background:' + G + ';color:#ffffff;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:3px');
+    ob.appendChild(el('div', 'font-size:11px;letter-spacing:0.16em;font-weight:700;opacity:0.85', 'NEW CLIENT OFFER'));
+    ob.appendChild(el('div', SG + 'font-weight:700;font-size:21px', OFFER_PCT + '% off your first month'));
+    ob.appendChild(el('div', 'font-size:12.5px;opacity:0.92;line-height:1.4', 'One time only, on Standard, Growth, Pro and Advance. Not valid on Basic.'));
+    root.appendChild(ob);
+
+    var grid = el('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px');
+    function card(p, dark){
+      var c = el('div', 'border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:8px;' + (dark ? 'background:' + DARK + ';color:#ffffff;grid-column:1 / -1' : 'background:#ffffff;border:1px solid ' + LINE));
+      c.appendChild(el('div', SG + 'font-weight:700;font-size:21px;line-height:1.1', p.name));
+      c.appendChild(el('div', 'font-size:11.5px;opacity:' + (dark ? '0.8' : '1') + ';color:' + (dark ? '#ffffff' : MUTED), p.sub));
+      var price = el('div', 'display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 8px');
+      if(dark) price.appendChild(el('span', 'font-size:12px;opacity:0.85', 'Starting at'));
+      price.appendChild(el('span', SG + 'font-weight:700;font-size:26px;border-radius:9px;padding:2px 10px;background:' + (dark ? SOFT : SOFT) + ';color:' + (dark ? DARK : G), '₹' + p.fee));
+      if(!dark) price.appendChild(el('span', 'font-size:11.5px;color:' + MUTED, 'per month'));
+      c.appendChild(price);
+      var o = offerPrice(p.fee);
+      var ob2 = el('div', 'display:flex;flex-direction:column;gap:1px');
+      if(dark || p.offer){
+        ob2.appendChild(el('div', 'font-size:13px;font-weight:700;color:' + (dark ? '#bfe5cd' : G), 'First month ₹' + inr(o.pay)));
+        ob2.appendChild(el('div', 'font-size:11.5px;color:' + (dark ? '#d3e9da' : MUTED), OFFER_PCT + '% off, one time'));
+      } else {
+        ob2.appendChild(el('div', 'font-size:13px;font-weight:700;color:' + MUTED, 'No first-month offer'));
+        ob2.appendChild(el('div', 'font-size:11.5px;color:' + MUTED, 'Best value entry plan'));
+      }
+      c.appendChild(ob2);
+      var ul = el('div', 'display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.35;margin-top:2px;padding-top:8px;border-top:1px solid ' + (dark ? 'rgba(255,255,255,0.25)' : LINE));
+      p.lines.forEach(function(x){ ul.appendChild(el('div', '', x)); });
+      c.appendChild(ul);
+      if(dark) c.appendChild(el('div', 'font-size:11.5px;opacity:0.8;margin-top:2px', 'Final price depends on your business model.'));
+      return c;
+    }
+    PLAN_INFO.forEach(function(p){ grid.appendChild(card(p, false)); });
+    grid.appendChild(card(ADVANCE_INFO, true));
+    root.appendChild(grid);
+
+    root.appendChild(el('div', 'font-size:12.5px;color:' + MUTED + ';text-align:center', 'Reel videos are provided by the client. We take care of the editing.'));
+
+    var ad = el('div', 'background:' + SOFT + ';border:1px solid #c5dccd;border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;gap:10px');
+    ad.appendChild(el('div', SG + 'font-weight:700;font-size:18px;text-align:center;color:' + DARK, 'Add-ons'));
+    var row = el('div', 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center');
+    ADDONS.forEach(function(a){
+      var cell = el('div', 'display:flex;flex-direction:column;gap:2px');
+      cell.appendChild(el('div', 'font-size:11px;color:' + MUTED, a[0]));
+      cell.appendChild(el('div', SG + 'font-weight:700;font-size:17px;color:' + DARK, a[1]));
+      row.appendChild(cell);
+    });
+    ad.appendChild(row);
+    root.appendChild(ad);
+
+    var ct = el('div', 'display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;font-weight:600;padding-top:4px');
+    ct.appendChild(el('span', '', '+91-8859924995 (call / WhatsApp)'));
+    ct.appendChild(el('span', '', 'jatayucreation@gmail.com'));
+    root.appendChild(ct);
+    return root;
+  }
+  function showPlans(){
+    var box = $('paper4'); clear(box);
+    box.appendChild(buildPlanPoster());
+    go('viewPlans', 'Plan prices');
+    fit();
+    $('plansHead').focus();
+  }
+  function planParts(){
+    var host = el('div', 'position:fixed;left:-10000px;top:0;width:480px;background:#f5f7f5');
+    var node = buildPlanPoster();
+    host.appendChild(node); document.body.appendChild(host);
+    var H = node.offsetHeight;
+    var opt = {
+      margin: 0, image: {type:'jpeg', quality:0.98},
+      html2canvas: {scale:3, useCORS:true, backgroundColor:'#f5f7f5', windowWidth:480, scrollX:0, scrollY:0},
+      jsPDF: {unit:'mm', format:[480 * 25.4 / 96, H * 25.4 / 96 + 1], orientation:'portrait'}
+    };
+    return {host:host, node:node, H:H, opt:opt};
+  }
+  function planBlob(kind){
+    var parts = planParts();
+    var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    function done(v){ document.body.removeChild(parts.host); return v; }
+    function fail(e){ document.body.removeChild(parts.host); throw e; }
+    if(kind === 'pdf') return ready.then(function(){ return h2p(parts.node, parts.opt).outputPdf('blob'); }).then(done, fail);
+    return ready.then(function(){ return h2p(parts.node, parts.opt).toCanvas().get('canvas'); }).then(function(canvas){
+      var out = document.createElement('canvas');
+      out.width = Math.min(canvas.width, 480 * 3); out.height = Math.min(canvas.height, parts.H * 3);
+      var x = out.getContext('2d'); x.fillStyle = '#f5f7f5'; x.fillRect(0, 0, out.width, out.height); x.drawImage(canvas, 0, 0);
+      return new Promise(function(res, rej){ out.toBlob(function(b){ b ? res(b) : rej(new Error('no image')); }, 'image/png'); });
+    }).then(done, fail);
+  }
+  function planJob(btn, idle, kind, after){
+    if(typeof window.html2pdf !== 'function'){ setStatus('The PDF tool did not load. Check your internet and reload the page.', true); return; }
+    btn.disabled = true; btn.textContent = 'Preparing…'; setStatus('');
+    planBlob(kind).then(after, function(){ setStatus('Could not make the file. Reload the page and try again.', true); })
+      .then(function(){ btn.disabled = false; btn.textContent = idle; });
+  }
+  $('plansPng').addEventListener('click', function(){
+    planJob($('plansPng'), 'Download PNG', 'png', function(blob){ return deliver(blob, 'Jatayu-Plan-Prices.png').then(function(){ setStatus('Downloaded: Jatayu-Plan-Prices.png'); }, dlError); });
+  });
+  $('plansPdf').addEventListener('click', function(){
+    planJob($('plansPdf'), 'Download PDF', 'pdf', function(blob){ return deliver(blob, 'Jatayu-Plan-Prices.pdf').then(function(){ setStatus('Downloaded: Jatayu-Plan-Prices.pdf'); }, dlError); });
+  });
+  $('plansShare').addEventListener('click', function(){
+    planJob($('plansShare'), 'Share…', 'png', function(blob){
+      var file = null;
+      try{ file = new File([blob], 'Jatayu-Plan-Prices.png', {type:'image/png'}); }catch(e){}
+      if(file && navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+        return navigator.share({files:[file], title:'Jatayu Digital Solutions - Plan prices', text:'Social media plans from Jatayu Digital Solutions. 20% off the first month on Standard, Growth, Pro and Advance.'}).then(
+          function(){ setStatus('Shared.'); },
+          function(err){ setStatus(err && err.name === 'AbortError' ? 'Sharing cancelled.' : 'Could not share here. Use Download PNG, then attach it.', !(err && err.name === 'AbortError')); });
+      }
+      setStatus('Sharing a file is not supported on this device. Use Download PNG, then attach it in WhatsApp.', true);
+    });
+  });
+  function dlError(err){
+    if(err && err.code === 'declined') setStatus('Download cancelled.');
+    else if(err && err.code === 'unavailable') setStatus('Download is not available in this view. Use the main site.', true);
+    else setStatus('Could not save the file here.', true);
+  }
+  $('plansBack').addEventListener('click', function(){ showHome(); });
+  $('homePlans').addEventListener('click', showPlans);
+
   function showHome(){ go('viewHome', ''); updateHome(); }
   function showForm(){ go('viewForm', 'SLA Form · Step 1 of 4 · Details'); }
   function showReview(){
@@ -23623,8 +23867,8 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     box.appendChild(c);
     var fp = firstPaymentData();
     $('doneHint').textContent = fp
-      ? 'The PDF and the Word file have the agreement as page 1 and the receipt for the first payment as page 2.'
-      : 'The PDF and the Word file have the agreement only, because no first payment was added.';
+      ? 'Payment of ₹' + fp.p.amount + ' received on ' + fmtDay(fp.p.date) + '. The PDF and the Word file have the agreement as page 1 and the receipt as page 2.'
+      : '';
   }
   function showDone(){
     var first = validatePayment();
@@ -23636,9 +23880,10 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     }
     render();
     renderDone();
-    go('viewDone', 'SLA Form · Step 4 of 4 · Download');
+    go('viewDone', 'SLA Form · Step 4 of 4 · Confirmed');
     fit();
     $('doneHead').focus();
+    confirmAgreement(false);
   }
   function showDrafts(){
     renderDrafts();
@@ -23647,7 +23892,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   }
   function newAgreement(){
     guarded('new', function(){
-      state = blankState(); sig = {client:null, provider:null}; setCurrent(null); logId = null;
+      state = blankState(); sig = freshSig(); setCurrent(null); logId = null;
       $('sigClientFile').value = ''; $('sigProviderFile').value = '';
       clearErr('client'); clearErr('pkg');
       pushToForm(); dirty = false; render(); renderDrafts();
@@ -23662,6 +23907,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   $('reviewNext').addEventListener('click', showPayStep);
   $('payBack').addEventListener('click', showReview);
   $('payNext').addEventListener('click', showDone);
+  $('payDraft').addEventListener('click', saveDraft);
   $('doneBack').addEventListener('click', showPayStep);
   $('doneNew').addEventListener('click', newAgreement);
   $('homeBtn').addEventListener('click', showHome);
@@ -23938,15 +24184,18 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   }
   function writeQueue(q){ try{ localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }catch(e){} }
   function connected(){ var c = getCfg(); return /^https:\/\/script\.google\.com\//.test(c.url) && c.secret.length > 0; }
+  function agreementId(){
+    if(!logId) logId = currentId || newId();
+    return logId;
+  }
   function serviceCell(r){
     if(r.inc === 'yes') return 'Yes' + (r.count ? ' (' + r.count + ')' : '');
     if(r.inc === 'no') return 'No';
     return '';
   }
   function makePayload(output, cfg){
-    if(!logId) logId = currentId || newId();
     return {
-      secret: cfg.secret, id: logId, output: output,
+      secret: cfg.secret, id: agreementId(), output: output,
       client: state.client, bizType: state.bizType, contact: state.contact,
       pkg: state.pkg === 'Custom' ? state.pkgCustom : state.pkg,
       fee: state.fee, start: /^\d{4}-\d{2}-\d{2}$/.test(state.start) ? state.start : '',
@@ -23985,6 +24234,61 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       return !ADMIN ? '' : ok ? ' Added to your Google Sheet.' : ' Could not reach Google Sheet now. It will be sent next time you are online.';
     }, function(){ renderSheetLine(); return ADMIN ? ' Could not reach Google Sheet now. It will be sent next time you are online.' : ''; });
   }
+  /* ---------- the confirmed agreement: one copy per client, saved the first time only ---------- */
+  function blobToBase64(blob){
+    return new Promise(function(res, rej){
+      var fr = new FileReader();
+      fr.onload = function(){ res(String(fr.result).split(',')[1] || ''); };
+      fr.onerror = function(){ rej(new Error('read failed')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  function setCopy(text, bad, retry){
+    var el2 = $('copyText'); el2.textContent = text; el2.style.color = bad ? 'var(--err)' : '';
+    $('copyRetry').hidden = !retry;
+  }
+  function showSavedLink(url){
+    var a = $('copyOpen');
+    if(url && /^https:\/\/(drive|docs)\.google\.com\//.test(url)){ a.href = url; a.hidden = false; } else { a.hidden = true; }
+  }
+  function verifyCopy(){
+    var pin = getPin();
+    if(!pin) return;
+    loadClients(pin).then(function(list){
+      var c = list.filter(function(x){ return x.id === agreementId(); })[0];
+      if(c && c.agreement){
+        setCopy('Saved in your Google Drive for this client. It is saved only once and is never replaced.');
+        showSavedLink(c.agreement);
+      }
+    }, function(){});
+  }
+  function confirmAgreement(force){
+    var fp = firstPaymentData();
+    if(!fp) return;
+    if(!(SHEET_ENABLED && connected())){ $('copyCard').hidden = true; return; }
+    $('copyCard').hidden = false; showSavedLink('');
+    if(state.copySent === 'yes' && !force){
+      setCopy('A copy of this agreement is already saved for this client. It is saved only once and is not replaced.');
+      verifyCopy();
+      return;
+    }
+    setCopy('Saving a copy of the confirmed agreement for this client…');
+    var id = agreementId();
+    logToSheet('Confirmed').then(function(){ return buildPdf(); }).then(blobToBase64).then(function(b64){
+      var cfg = getCfg();
+      var n = (state.client || 'client').replace(/[^A-Za-z0-9]+/g, ' ').trim().slice(0, 40) || 'client';
+      var item = {secret:cfg.secret, action:'agreementFile', id:id, filename:'Agreement - ' + n + ' - ' + (state.start || '') + '.pdf', pdf:b64};
+      return fetch(cfg.url, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(item)});
+    }).then(function(){
+      state.copySent = 'yes'; dirty = true;
+      setCopy('A copy was sent to your Google Drive. It is saved only once for this client and is not replaced.');
+      setTimeout(verifyCopy, 3500);
+    }, function(){
+      setCopy('Could not save the copy. Check your internet and try again.', true, true);
+    });
+  }
+  $('copyRetry').addEventListener('click', function(){ confirmAgreement(true); });
+
   function renderSheetLine(){
     updateHome();
     $('sheetLine').hidden = !(SHEET_ENABLED && ADMIN);
@@ -23996,7 +24300,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     $('sheetQueue').hidden = n === 0;
     $('sheetQueue').textContent = n ? n + ' agreement(s) waiting to be sent. They go out when you are online and tap Save here or download the next file.' : '';
   }
-  var SCRIPT_TEXT = "/**\n * Jatayu SLA log\n * Paste this whole file into: Google Sheet > Extensions > Apps Script.\n * The secret word below is already set for you. Choose your own owner PIN further down.\n * Then deploy it as a Web app (Deploy > New deployment, or Manage deployments > New version).\n *\n * Tabs it keeps for you:\n *   Agreements  one row per agreement, with Active / Expired worked out automatically\n *   Payments    one row per monthly payment recorded from the website\n *   Script log  only appears if something went wrong\n */\n\n// 1) The secret word. The website already knows it; do not change it.\nvar SECRET = '__SECRET__';\n\n// 2) The owner PIN. It protects reading client details and recording payments.\n//    It is typed once on each of your own devices. It is NOT written into the website file.\nvar ADMIN_PIN = 'CHANGE-THIS-PIN';\n\n// 3) Tab names. They are created automatically.\nvar SHEET_NAME = 'Agreements';\nvar PAY_NAME = 'Payments';\n\n// 4) Only needed if this script was NOT made from the sheet's Extensions > Apps Script menu.\n//    Paste the sheet's ID here (the long text between /d/ and /edit in the sheet's link).\nvar SHEET_ID = '';\n\nvar HEAD = [\n  'Plan status',                       // A  formula: Active / Expired / Upcoming / Payment pending / No start date\n  'Record created on',                 // B  date and time the record was first made (never changes)\n  'Client / business',                 // C\n  'Business type',                     // D\n  'Contact number',                    // E\n  'Package',                           // F\n  'Monthly fee (₹)',                   // G\n  'Plan activation date',              // H  the starting date typed in the form\n  'Months paid',                       // I  formula: whole months from activation to the paid-till date\n  'Paid till (last active day)',       // J  formula: end of the latest paid period (blank until a payment is recorded)\n  'Last payment date',                 // K  formula: the latest payment date (blank until a payment is recorded)\n  'Next payment due',                  // L  formula: the day after \"Paid till\" (the activation date until the first payment)\n  'Posts',                             // M\n  'Reels',                             // N\n  'Stories',                           // O\n  'Photo shoot',                       // P\n  'Page handling',                     // Q\n  'Customer support',                  // R\n  'Add-ons / other',                   // S\n  'Notice (days)',                     // T\n  'Customer support reply time',       // U\n  'Client signatory',                  // V\n  'Authorised signatory',              // W\n  'Last output',                       // X  PDF / Word / Print\n  'Last updated',                      // Y  date and time of the latest download or print\n  'Agreement ID'                       // Z  used to update the same row instead of adding a duplicate\n];\nvar PAY_HEAD = ['Payment date', 'Client / business', 'Amount (₹)', 'Period from', 'Period to', 'Note', 'Agreement ID', 'Receipt no.', 'Recorded on'];\n// Payments columns: A date, B client, C amount, D period from, E period to, F note, G agreement id, H receipt no, I recorded on\n\n// column numbers on the Agreements tab\nvar C = { STATUS: 1, CREATED: 2, CLIENT: 3, BIZ: 4, CONTACT: 5, PKG: 6, FEE: 7, START: 8, MONTHS: 9, TILL: 10,\n          LASTPAY: 11, NEXT: 12, SVC: 13, NOTICE: 20, HOURS: 21, SIGNC: 22, SIGNP: 23, OUT: 24, UPD: 25, ID: 26 };\n\n/* ------------------------------------------------------------------ web app entry points */\n\nfunction doGet(e) {\n  var p = (e && e.parameter) ? e.parameter : {};\n\n  // The website asks for the client list (owner only, needs the PIN)\n  if (p.action === 'clients') {\n    var chk = checkPin(p.pin);\n    if (!chk.ok) return json({ ok: false, error: chk.error });\n    try { return json({ ok: true, clients: listClients() }); }\n    catch (err) { return json({ ok: false, error: String(err) }); }\n  }\n\n  // Quick self-test from a browser:  <web app URL>?test=<your owner PIN>\n  if (p.test && checkPin(p.test).ok) {\n    try {\n      return reply(saveAgreement({\n        secret: SECRET, id: 'test-' + Date.now(), output: 'Test', client: 'TEST - you can delete this row',\n        start: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), services: []\n      }));\n    } catch (err) {\n      return reply('error: ' + err);\n    }\n  }\n  return ContentService.createTextOutput('Jatayu SLA log is running.');\n}\n\n// Run this ONCE from the editor (pick \"testRun\" in the top bar, press Run).\n// It asks for permission the first time, then adds a TEST row to your sheet.\nfunction testRun() {\n  Logger.log(saveAgreement({\n    secret: SECRET, id: 'test-' + Date.now(), output: 'Test', client: 'TEST - you can delete this row',\n    start: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), services: []\n  }));\n}\n\nfunction doPost(e) {\n  try {\n    if (!e || !e.postData || !e.postData.contents) { note('doPost was called with no data'); return reply('no data'); }\n    var d = JSON.parse(e.postData.contents);\n    var result = (d && d.action === 'payment') ? savePayment(d) : saveAgreement(d);\n    console.log('RESULT: ' + result);\n    return reply(result);\n  } catch (err) {\n    console.log('ERROR: ' + err);\n    note('ERROR: ' + err);\n    return reply('error: ' + err);\n  }\n}\n\n/* ------------------------------------------------------------------ one agreement */\n\nfunction saveAgreement(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    if (!allowed(d)) return 'denied';\n    if (!d.id) { console.log('NO ID in the request'); note('NO ID in the request'); return 'no id'; }\n\n    getPaySheet();                       // the formulas below look at the Payments tab, so it must exist\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    var isNew = !r;\n    if (isNew) r = Math.max(sh.getLastRow(), 1) + 1;\n\n    var services = (d.services || []);\n    while (services.length < 7) services.push('');\n    var now = new Date();\n    var idL = letter(C.ID);\n\n    // text stays text (set the format BEFORE writing)\n    sh.getRange(r, C.CONTACT).setNumberFormat('@');\n    sh.getRange(r, C.NOTICE, 1, 2).setNumberFormat('@');\n\n    // created on: written once, never changed after\n    if (isNew) sh.getRange(r, C.CREATED).setValue(now).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n\n    // client, business type, contact, package, fee, plan activation date\n    sh.getRange(r, C.CLIENT, 1, 6).setValues([[\n      d.client || '', d.bizType || '', text(d.contact), d.pkg || '', d.fee || '', parseDate(d.start)\n    ]]);\n    sh.getRange(r, C.START).setNumberFormat('dd mmm yyyy');\n\n    // services, terms, signatories, output, last updated, id\n    sh.getRange(r, C.SVC, 1, 14).setValues([[\n      services[0], services[1], services[2], services[3], services[4], services[5], services[6],\n      text(d.notice), text(d.hours), d.signClient || '', d.signProvider || '', d.output || '', now, String(d.id)\n    ]]);\n    sh.getRange(r, C.UPD).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n\n    // formulas\n    var H = letter(C.START) + r, I = letter(C.MONTHS) + r, J = letter(C.TILL) + r;\n    var idCell = idL + r;\n    var cnt = 'COUNTIF(' + PAY_NAME + '!$G$2:$G,' + idCell + ')';\n    // Paid till: end of the latest paid period. Blank until a first payment is recorded.\n    sh.getRange(r, C.TILL).setFormula(\n      '=IF(' + H + '=\"\",\"\",IF(' + cnt + '=0,\"\",MAXIFS(' + PAY_NAME + '!$E$2:$E,' + PAY_NAME + '!$G$2:$G,' + idCell + ')))'\n    ).setNumberFormat('dd mmm yyyy');\n    // whole months covered, worked out in days so that month-end start dates (31st, 30th) do not lose a month\n    sh.getRange(r, C.MONTHS).setFormula('=IF(' + H + '=\"\",\"\",IF(' + J + '=\"\",0,ROUND((' + J + '+1-' + H + ')/30.4375,0)))');\n    sh.getRange(r, C.LASTPAY).setFormula(\n      '=IF(' + H + '=\"\",\"\",IF(' + cnt + '=0,\"\",MAXIFS(' + PAY_NAME + '!$A$2:$A,' + PAY_NAME + '!$G$2:$G,' + idCell + ')))'\n    ).setNumberFormat('dd mmm yyyy');\n    // Next payment due: the day after Paid till, or the activation date while nothing is paid yet\n    sh.getRange(r, C.NEXT).setFormula('=IF(' + H + '=\"\",\"\",IF(' + J + '=\"\",' + H + ',' + J + '+1))').setNumberFormat('dd mmm yyyy');\n    sh.getRange(r, C.STATUS).setFormula(\n      '=IF(' + H + '=\"\",\"No start date\",IF(TODAY()<' + H + ',\"Upcoming\",IF(' + J + '=\"\",\"Payment pending\",IF(TODAY()<=' + J + ',\"Active\",\"Expired\"))))'\n    );\n\n    // the payment received together with the agreement becomes the first row in Payments\n    if (d.firstPayment) saveFirstPayment(d, sh.getRange(r, C.CLIENT).getValue());\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\n/* ------------------------------------------------------------------ one payment */\n\nfunction savePayment(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    var chk = checkPin(d.pin);\n    if (!chk.ok) return chk.error;\n\n    var when = parseDate(d.date), from = parseDate(d.from), to = parseDate(d.to);\n    if (!d.id || !when || !from || !to) { note('PAYMENT without an id, payment date or period'); return 'bad payment'; }\n    if (to < from || (to - from) / 86400000 > 400) { note('PAYMENT with an impossible period: ' + d.from + ' to ' + d.to); return 'bad period'; }\n    var limit = new Date(); limit.setDate(limit.getDate() + 1); limit.setHours(23, 59, 59, 0);\n    if (when > limit) { note('PAYMENT dated in the future: ' + d.date); return 'future date'; }\n\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    if (!r) { note('PAYMENT for an unknown agreement: ' + d.id); return 'unknown agreement'; }\n    var client = sh.getRange(r, C.CLIENT).getValue();\n\n    var pay = getPaySheet();\n    var last = pay.getLastRow();\n    var tz = Session.getScriptTimeZone();\n    var fromStamp = Utilities.formatDate(from, tz, 'yyyy-MM-dd'), toStamp = Utilities.formatDate(to, tz, 'yyyy-MM-dd');\n    var maxNo = 0;\n    if (last >= 2) {\n      var rows = pay.getRange(2, 1, last - 1, 8).getValues();\n      for (var i = 0; i < rows.length; i++) {\n        var m = /^JDS-(\\d+)$/.exec(String(rows[i][7] || ''));\n        if (m && Number(m[1]) > maxNo) maxNo = Number(m[1]);\n        if (cleanReceipt(d.receipt) && String(rows[i][7]) === cleanReceipt(d.receipt)) return 'duplicate';\n        var same = String(rows[i][6]) === String(d.id) &&\n                   rows[i][3] instanceof Date && rows[i][4] instanceof Date &&\n                   Utilities.formatDate(rows[i][3], tz, 'yyyy-MM-dd') === fromStamp &&\n                   Utilities.formatDate(rows[i][4], tz, 'yyyy-MM-dd') === toStamp &&\n                   String(rows[i][2]) === text(d.amount);\n        if (same) return 'duplicate';   // the same payment sent twice is ignored\n      }\n    }\n    var receipt = cleanReceipt(d.receipt) || ('JDS-' + ('0000' + (maxNo + 1)).slice(-4));\n    var nr = last + 1;\n    pay.getRange(nr, 3).setNumberFormat('@');\n    pay.getRange(nr, 1, 1, 9).setValues([[when, client, text(d.amount), from, to, d.note || '', String(d.id), receipt, new Date()]]);\n    pay.getRange(nr, 1).setNumberFormat('dd mmm yyyy');\n    pay.getRange(nr, 4, 1, 2).setNumberFormat('dd mmm yyyy');\n    pay.getRange(nr, 9).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\nfunction cleanReceipt(v) {\n  var r = String(v || '');\n  return /^[A-Za-z0-9-]{4,40}$/.test(r) ? r : '';\n}\n\n// The payment that arrives with a new agreement. Sending the same agreement again updates it, never doubles it.\nfunction saveFirstPayment(d, client) {\n  var f = d.firstPayment;\n  var receipt = cleanReceipt(f && f.receipt);\n  if (!f || !receipt) return;\n  var when = parseDate(f.date), from = parseDate(f.from), to = parseDate(f.to);\n  if (!when || !from || !to || to < from) { note('FIRST PAYMENT with bad dates: ' + f.date + ' / ' + f.from + ' / ' + f.to); return; }\n\n  var pay = getPaySheet();\n  var last = pay.getLastRow();\n  var rowNo = 0;\n  if (last >= 2) {\n    var rows = pay.getRange(2, 1, last - 1, 8).getValues();\n    for (var i = 0; i < rows.length; i++) {\n      if (String(rows[i][7]) === receipt && String(rows[i][6]) === String(d.id)) { rowNo = i + 2; break; }\n    }\n  }\n  if (!rowNo) rowNo = last + 1;\n  pay.getRange(rowNo, 3).setNumberFormat('@');\n  pay.getRange(rowNo, 1, 1, 9).setValues([[when, client, text(f.amount), from, to, f.note || '', String(d.id), receipt, new Date()]]);\n  pay.getRange(rowNo, 1).setNumberFormat('dd mmm yyyy');\n  pay.getRange(rowNo, 4, 1, 2).setNumberFormat('dd mmm yyyy');\n  pay.getRange(rowNo, 9).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n}\n\n/* ------------------------------------------------------------------ client list for the website */\n\nfunction listClients() {\n  var sh = getSheet();\n  var last = sh.getLastRow();\n  var out = [];\n  if (last < 2) return out;\n  var pays = readPayments();\n  var vals = sh.getRange(2, 1, last - 1, HEAD.length).getValues();\n  for (var i = 0; i < vals.length; i++) {\n    var v = vals[i];\n    var id = String(v[C.ID - 1] || '');\n    if (!id || id.indexOf('test-') === 0) continue;\n    var services = [];\n    for (var k = 0; k < 7; k++) services.push(String(v[C.SVC - 1 + k] || ''));\n    out.push({\n      id: id,\n      client: String(v[C.CLIENT - 1] || ''),\n      biz: String(v[C.BIZ - 1] || ''),\n      contact: String(v[C.CONTACT - 1] || ''),\n      pkg: String(v[C.PKG - 1] || ''),\n      fee: String(v[C.FEE - 1] || ''),\n      start: ymd(v[C.START - 1]),\n      months: v[C.MONTHS - 1] === '' ? '' : Number(v[C.MONTHS - 1]),\n      till: ymd(v[C.TILL - 1]),\n      lastPay: ymd(v[C.LASTPAY - 1]),\n      next: ymd(v[C.NEXT - 1]),\n      status: String(v[C.STATUS - 1] || ''),\n      services: services,\n      notice: String(v[C.NOTICE - 1] || ''),\n      hours: String(v[C.HOURS - 1] || ''),\n      signClient: String(v[C.SIGNC - 1] || ''),\n      signProvider: String(v[C.SIGNP - 1] || ''),\n      output: String(v[C.OUT - 1] || ''),\n      created: stamp(v[C.CREATED - 1]),\n      updated: stamp(v[C.UPD - 1]),\n      payments: pays[id] || []\n    });\n  }\n  return out;\n}\n\n// every recorded payment, grouped by agreement id, newest first\nfunction readPayments() {\n  var sh = getPaySheet();\n  var last = sh.getLastRow();\n  var map = {};\n  if (last < 2) return map;\n  var rows = sh.getRange(2, 1, last - 1, 8).getValues();\n  for (var i = 0; i < rows.length; i++) {\n    var id = String(rows[i][6] || '');\n    if (!id) continue;\n    (map[id] = map[id] || []).push({\n      date: ymd(rows[i][0]), amount: String(rows[i][2] || ''),\n      from: ymd(rows[i][3]), to: ymd(rows[i][4]),\n      note: String(rows[i][5] || ''), receipt: String(rows[i][7] || '')\n    });\n  }\n  Object.keys(map).forEach(function (k) {\n    map[k].sort(function (a, b) { return a.date === b.date ? (a.receipt < b.receipt ? 1 : -1) : (a.date < b.date ? 1 : -1); });\n  });\n  return map;\n}\n\n/* ------------------------------------------------------------------ helpers */\n\n// Checks the owner PIN. After 8 wrong tries it refuses everything for 15 minutes.\nfunction checkPin(pin) {\n  var cache = CacheService.getScriptCache();\n  var fails = Number(cache.get('pinfails') || 0);\n  if (fails >= 8) return { ok: false, error: 'locked' };\n  if (pin === ADMIN_PIN) {\n    if (fails) cache.remove('pinfails');\n    return { ok: true };\n  }\n  cache.put('pinfails', String(fails + 1), 900);\n  note('Wrong PIN attempt ' + (fails + 1) + ' of 8');\n  return { ok: false, error: 'denied' };\n}\n\nfunction allowed(d) {\n  if (d && d.secret === SECRET) return true;\n  // Shows up in Executions > (click the run) > log. Lengths only, never the words themselves.\n  var msg = 'DENIED: the website sent a secret word of length ' + (d && d.secret ? String(d.secret).length : 0) +\n            ' but this script expects length ' + SECRET.length + '. They must be exactly the same.';\n  console.log(msg); note(msg);\n  return false;\n}\n\nfunction findRow(sh, id) {\n  var last = sh.getLastRow();\n  if (last < 2) return 0;\n  var ids = sh.getRange(2, C.ID, last - 1, 1).getValues();\n  for (var i = 0; i < ids.length; i++) {\n    if (String(ids[i][0]) === String(id)) return i + 2;\n  }\n  return 0;\n}\n\nfunction getSpreadsheet() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (ss) return ss;\n  if (SHEET_ID) return SpreadsheetApp.openById(SHEET_ID);\n  throw new Error('This script is not attached to a sheet. Open the sheet, choose Extensions > Apps Script, and paste the code there.');\n}\n\nfunction getSheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(SHEET_NAME);\n  if (!sh) sh = ss.insertSheet(SHEET_NAME);\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n    sh.setFrozenColumns(3);\n    sh.setColumnWidth(1, 120);\n    sh.setColumnWidth(2, 150);\n    sh.setColumnWidth(3, 190);\n    var status = sh.getRange('A2:A1000');\n    var rules = [\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Active').setBackground('#c8f0c0').setFontColor('#0b4d1b').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Expired').setBackground('#f9bebe').setFontColor('#7a1010').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Upcoming').setBackground('#f9dca4').setFontColor('#5b4300').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Payment pending').setBackground('#f7d9ca').setFontColor('#7a3300').setRanges([status]).build()\n    ];\n    sh.setConditionalFormatRules(rules);\n  }\n  return sh;\n}\n\nfunction getPaySheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(PAY_NAME);\n  if (!sh) sh = ss.insertSheet(PAY_NAME);\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, PAY_HEAD.length).setValues([PAY_HEAD]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n    sh.setColumnWidth(2, 190);\n    sh.setColumnWidth(4, 220);\n  }\n  return sh;\n}\n\n// Writes a problem into a tab called \"Script log\" so you can read it right in the sheet.\nfunction note(msg) {\n  try {\n    var ss = getSpreadsheet();\n    var sh = ss.getSheetByName('Script log') || ss.insertSheet('Script log');\n    if (sh.getLastRow() === 0) sh.appendRow(['When', 'What happened']);\n    sh.appendRow([new Date(), String(msg)]);\n  } catch (x) {}\n}\n\nfunction parseDate(s) {\n  var m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(s || ''));\n  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : '';\n}\n\nfunction ymd(v) {\n  return (v instanceof Date) ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd') : '';\n}\n\nfunction stamp(v) {\n  return (v instanceof Date) ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') : '';\n}\n\n// A, B, ... Z for a column number\nfunction letter(n) { return String.fromCharCode(64 + n); }\n\n// keeps numbers like 0987... as text so Sheets does not drop leading zeros\nfunction text(v) { return v === undefined || v === null ? '' : String(v); }\n\nfunction reply(msg) { return ContentService.createTextOutput(msg); }\n\nfunction json(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\n";
+  var SCRIPT_TEXT = "/**\n * Jatayu SLA log\n * Paste this whole file into: Google Sheet > Extensions > Apps Script.\n * The secret word below is already set for you. Choose your own owner PIN further down.\n * Then deploy it as a Web app (Deploy > New deployment, or Manage deployments > New version).\n *\n * Tabs it keeps for you:\n *   Agreements  one row per agreement, with Active / Expired worked out automatically\n *   Payments    one row per monthly payment recorded from the website\n *   Script log  only appears if something went wrong\n */\n\n// 1) The secret word. The website already knows it; do not change it.\nvar SECRET = '__SECRET__';\n\n// 2) The owner PIN. It protects reading client details and recording payments.\n//    It is typed once on each of your own devices. It is NOT written into the website file.\nvar ADMIN_PIN = 'CHANGE-THIS-PIN';\n\n// 3) Tab names. They are created automatically.\nvar SHEET_NAME = 'Agreements';\nvar PAY_NAME = 'Payments';\n\n// 4) Only needed if this script was NOT made from the sheet's Extensions > Apps Script menu.\n//    Paste the sheet's ID here (the long text between /d/ and /edit in the sheet's link).\nvar SHEET_ID = '';\n\nvar HEAD = [\n  'Plan status',                       // A  formula: Active / Expired / Upcoming / Payment pending / No start date\n  'Record created on',                 // B  date and time the record was first made (never changes)\n  'Client / business',                 // C\n  'Business type',                     // D\n  'Contact number',                    // E\n  'Package',                           // F\n  'Monthly fee (₹)',                   // G\n  'Plan activation date',              // H  the starting date typed in the form\n  'Months paid',                       // I  formula: whole months from activation to the paid-till date\n  'Paid till (last active day)',       // J  formula: end of the latest paid period (blank until a payment is recorded)\n  'Last payment date',                 // K  formula: the latest payment date (blank until a payment is recorded)\n  'Next payment due',                  // L  formula: the day after \"Paid till\" (the activation date until the first payment)\n  'Posts',                             // M\n  'Reels',                             // N\n  'Stories',                           // O\n  'Photo shoot',                       // P\n  'Page handling',                     // Q\n  'Customer support',                  // R\n  'Add-ons / other',                   // S\n  'Notice (days)',                     // T\n  'Customer support reply time',       // U\n  'Client signatory',                  // V\n  'Authorised signatory',              // W\n  'Last output',                       // X  PDF / Word / Print\n  'Last updated',                      // Y  date and time of the latest download or print\n  'Agreement ID',                      // Z  used to update the same row instead of adding a duplicate\n  'Agreement file (saved once)'        // AA link to the confirmed agreement PDF in your Google Drive; written once, never replaced\n];\nvar PAY_HEAD = ['Payment date', 'Client / business', 'Amount (₹)', 'Period from', 'Period to', 'Note', 'Agreement ID', 'Receipt no.', 'Recorded on'];\n// Payments columns: A date, B client, C amount, D period from, E period to, F note, G agreement id, H receipt no, I recorded on\n\n// column numbers on the Agreements tab\nvar C = { STATUS: 1, CREATED: 2, CLIENT: 3, BIZ: 4, CONTACT: 5, PKG: 6, FEE: 7, START: 8, MONTHS: 9, TILL: 10,\n          LASTPAY: 11, NEXT: 12, SVC: 13, NOTICE: 20, HOURS: 21, SIGNC: 22, SIGNP: 23, OUT: 24, UPD: 25, ID: 26, FILE: 27 };\nvar DRIVE_FOLDER = 'Jatayu SLA Agreements';\n\n/* ------------------------------------------------------------------ web app entry points */\n\nfunction doGet(e) {\n  var p = (e && e.parameter) ? e.parameter : {};\n\n  // The website asks for the client list (owner only, needs the PIN)\n  if (p.action === 'clients') {\n    var chk = checkPin(p.pin);\n    if (!chk.ok) return json({ ok: false, error: chk.error });\n    try { return json({ ok: true, clients: listClients() }); }\n    catch (err) { return json({ ok: false, error: String(err) }); }\n  }\n\n  // Quick self-test from a browser:  <web app URL>?test=<your owner PIN>\n  if (p.test && checkPin(p.test).ok) {\n    try {\n      return reply(saveAgreement({\n        secret: SECRET, id: 'test-' + Date.now(), output: 'Test', client: 'TEST - you can delete this row',\n        start: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), services: []\n      }));\n    } catch (err) {\n      return reply('error: ' + err);\n    }\n  }\n  return ContentService.createTextOutput('Jatayu SLA log is running.');\n}\n\n// Run this ONCE from the editor (pick \"testRun\" in the top bar, press Run).\n// It asks for permission the first time, then adds a TEST row to your sheet.\nfunction testRun() {\n  Logger.log(saveAgreement({\n    secret: SECRET, id: 'test-' + Date.now(), output: 'Test', client: 'TEST - you can delete this row',\n    start: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), services: []\n  }));\n}\n\nfunction doPost(e) {\n  try {\n    if (!e || !e.postData || !e.postData.contents) { note('doPost was called with no data'); return reply('no data'); }\n    var d = JSON.parse(e.postData.contents);\n    var result = (d && d.action === 'payment') ? savePayment(d)\n               : (d && d.action === 'agreementFile') ? saveAgreementFile(d)\n               : saveAgreement(d);\n    console.log('RESULT: ' + result);\n    return reply(result);\n  } catch (err) {\n    console.log('ERROR: ' + err);\n    note('ERROR: ' + err);\n    return reply('error: ' + err);\n  }\n}\n\n/* ------------------------------------------------------------------ one agreement */\n\nfunction saveAgreement(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    if (!allowed(d)) return 'denied';\n    if (!d.id) { console.log('NO ID in the request'); note('NO ID in the request'); return 'no id'; }\n\n    getPaySheet();                       // the formulas below look at the Payments tab, so it must exist\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    var isNew = !r;\n    if (isNew) r = Math.max(sh.getLastRow(), 1) + 1;\n\n    var services = (d.services || []);\n    while (services.length < 7) services.push('');\n    var now = new Date();\n    var idL = letter(C.ID);\n\n    // text stays text (set the format BEFORE writing)\n    sh.getRange(r, C.CONTACT).setNumberFormat('@');\n    sh.getRange(r, C.NOTICE, 1, 2).setNumberFormat('@');\n\n    // created on: written once, never changed after\n    if (isNew) sh.getRange(r, C.CREATED).setValue(now).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n\n    // client, business type, contact, package, fee, plan activation date\n    sh.getRange(r, C.CLIENT, 1, 6).setValues([[\n      d.client || '', d.bizType || '', text(d.contact), d.pkg || '', d.fee || '', parseDate(d.start)\n    ]]);\n    sh.getRange(r, C.START).setNumberFormat('dd mmm yyyy');\n\n    // services, terms, signatories, output, last updated, id\n    sh.getRange(r, C.SVC, 1, 14).setValues([[\n      services[0], services[1], services[2], services[3], services[4], services[5], services[6],\n      text(d.notice), text(d.hours), d.signClient || '', d.signProvider || '', d.output || '', now, String(d.id)\n    ]]);\n    sh.getRange(r, C.UPD).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n\n    // formulas\n    var H = letter(C.START) + r, I = letter(C.MONTHS) + r, J = letter(C.TILL) + r;\n    var idCell = idL + r;\n    var cnt = 'COUNTIF(' + PAY_NAME + '!$G$2:$G,' + idCell + ')';\n    // Paid till: end of the latest paid period. Blank until a first payment is recorded.\n    sh.getRange(r, C.TILL).setFormula(\n      '=IF(' + H + '=\"\",\"\",IF(' + cnt + '=0,\"\",MAXIFS(' + PAY_NAME + '!$E$2:$E,' + PAY_NAME + '!$G$2:$G,' + idCell + ')))'\n    ).setNumberFormat('dd mmm yyyy');\n    // whole months covered, worked out in days so that month-end start dates (31st, 30th) do not lose a month\n    sh.getRange(r, C.MONTHS).setFormula('=IF(' + H + '=\"\",\"\",IF(' + J + '=\"\",0,ROUND((' + J + '+1-' + H + ')/30.4375,0)))');\n    sh.getRange(r, C.LASTPAY).setFormula(\n      '=IF(' + H + '=\"\",\"\",IF(' + cnt + '=0,\"\",MAXIFS(' + PAY_NAME + '!$A$2:$A,' + PAY_NAME + '!$G$2:$G,' + idCell + ')))'\n    ).setNumberFormat('dd mmm yyyy');\n    // Next payment due: the day after Paid till, or the activation date while nothing is paid yet\n    sh.getRange(r, C.NEXT).setFormula('=IF(' + H + '=\"\",\"\",IF(' + J + '=\"\",' + H + ',' + J + '+1))').setNumberFormat('dd mmm yyyy');\n    sh.getRange(r, C.STATUS).setFormula(\n      '=IF(' + H + '=\"\",\"No start date\",IF(TODAY()<' + H + ',\"Upcoming\",IF(' + J + '=\"\",\"Payment pending\",IF(TODAY()<=' + J + ',\"Active\",\"Expired\"))))'\n    );\n\n    // the payment received together with the agreement becomes the first row in Payments\n    if (d.firstPayment) saveFirstPayment(d, sh.getRange(r, C.CLIENT).getValue());\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\n/* ------------------------------------------------------------------ one payment */\n\nfunction savePayment(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    var chk = checkPin(d.pin);\n    if (!chk.ok) return chk.error;\n\n    var when = parseDate(d.date), from = parseDate(d.from), to = parseDate(d.to);\n    if (!d.id || !when || !from || !to) { note('PAYMENT without an id, payment date or period'); return 'bad payment'; }\n    if (to < from || (to - from) / 86400000 > 400) { note('PAYMENT with an impossible period: ' + d.from + ' to ' + d.to); return 'bad period'; }\n    var limit = new Date(); limit.setDate(limit.getDate() + 1); limit.setHours(23, 59, 59, 0);\n    if (when > limit) { note('PAYMENT dated in the future: ' + d.date); return 'future date'; }\n\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    if (!r) { note('PAYMENT for an unknown agreement: ' + d.id); return 'unknown agreement'; }\n    var client = sh.getRange(r, C.CLIENT).getValue();\n\n    var pay = getPaySheet();\n    var last = pay.getLastRow();\n    var tz = Session.getScriptTimeZone();\n    var fromStamp = Utilities.formatDate(from, tz, 'yyyy-MM-dd'), toStamp = Utilities.formatDate(to, tz, 'yyyy-MM-dd');\n    var maxNo = 0;\n    if (last >= 2) {\n      var rows = pay.getRange(2, 1, last - 1, 8).getValues();\n      for (var i = 0; i < rows.length; i++) {\n        var m = /^JDS-(\\d+)$/.exec(String(rows[i][7] || ''));\n        if (m && Number(m[1]) > maxNo) maxNo = Number(m[1]);\n        if (cleanReceipt(d.receipt) && String(rows[i][7]) === cleanReceipt(d.receipt)) return 'duplicate';\n        var same = String(rows[i][6]) === String(d.id) &&\n                   rows[i][3] instanceof Date && rows[i][4] instanceof Date &&\n                   Utilities.formatDate(rows[i][3], tz, 'yyyy-MM-dd') === fromStamp &&\n                   Utilities.formatDate(rows[i][4], tz, 'yyyy-MM-dd') === toStamp &&\n                   String(rows[i][2]) === text(d.amount);\n        if (same) return 'duplicate';   // the same payment sent twice is ignored\n      }\n    }\n    var receipt = cleanReceipt(d.receipt) || ('JDS-' + ('0000' + (maxNo + 1)).slice(-4));\n    var nr = last + 1;\n    pay.getRange(nr, 3).setNumberFormat('@');\n    pay.getRange(nr, 1, 1, 9).setValues([[when, client, text(d.amount), from, to, d.note || '', String(d.id), receipt, new Date()]]);\n    pay.getRange(nr, 1).setNumberFormat('dd mmm yyyy');\n    pay.getRange(nr, 4, 1, 2).setNumberFormat('dd mmm yyyy');\n    pay.getRange(nr, 9).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\nfunction cleanReceipt(v) {\n  var r = String(v || '');\n  return /^[A-Za-z0-9-]{4,40}$/.test(r) ? r : '';\n}\n\n// The payment that arrives with a new agreement. Sending the same agreement again updates it, never doubles it.\nfunction saveFirstPayment(d, client) {\n  var f = d.firstPayment;\n  var receipt = cleanReceipt(f && f.receipt);\n  if (!f || !receipt) return;\n  var when = parseDate(f.date), from = parseDate(f.from), to = parseDate(f.to);\n  if (!when || !from || !to || to < from) { note('FIRST PAYMENT with bad dates: ' + f.date + ' / ' + f.from + ' / ' + f.to); return; }\n\n  var pay = getPaySheet();\n  var last = pay.getLastRow();\n  var rowNo = 0;\n  if (last >= 2) {\n    var rows = pay.getRange(2, 1, last - 1, 8).getValues();\n    for (var i = 0; i < rows.length; i++) {\n      if (String(rows[i][7]) === receipt && String(rows[i][6]) === String(d.id)) { rowNo = i + 2; break; }\n    }\n  }\n  if (!rowNo) rowNo = last + 1;\n  pay.getRange(rowNo, 3).setNumberFormat('@');\n  pay.getRange(rowNo, 1, 1, 9).setValues([[when, client, text(f.amount), from, to, f.note || '', String(d.id), receipt, new Date()]]);\n  pay.getRange(rowNo, 1).setNumberFormat('dd mmm yyyy');\n  pay.getRange(rowNo, 4, 1, 2).setNumberFormat('dd mmm yyyy');\n  pay.getRange(rowNo, 9).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n}\n\n/* ------------------------------------------------------------------ the confirmed agreement, saved once */\n\n// Saves the confirmed agreement PDF in your Drive, once per client. A second try never replaces it.\nfunction saveAgreementFile(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    if (!allowed(d)) return 'denied';\n    if (!d.id) return 'no id';\n    var b64 = String(d.pdf || '');\n    if (b64.indexOf('JVBER') !== 0 || b64.length > 8000000) { note('AGREEMENT FILE was not a PDF or was too large (' + b64.length + ' characters)'); return 'bad file'; }\n\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    if (!r) { note('AGREEMENT FILE for an unknown agreement: ' + d.id); return 'unknown agreement'; }\n    var cell = sh.getRange(r, C.FILE);\n    if (String(cell.getValue() || '') !== '') return 'exists';     // single time: the first copy stays\n\n    var name = String(d.filename || 'Agreement.pdf').replace(/[^A-Za-z0-9._ -]/g, '_').slice(0, 120);\n    var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'application/pdf', name);\n    var folders = DriveApp.getFoldersByName(DRIVE_FOLDER);\n    var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(DRIVE_FOLDER);\n    var file = folder.createFile(blob);\n    cell.setValue(file.getUrl());\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\n/* ------------------------------------------------------------------ client list for the website */\n\nfunction listClients() {\n  var sh = getSheet();\n  var last = sh.getLastRow();\n  var out = [];\n  if (last < 2) return out;\n  var pays = readPayments();\n  var vals = sh.getRange(2, 1, last - 1, HEAD.length).getValues();\n  for (var i = 0; i < vals.length; i++) {\n    var v = vals[i];\n    var id = String(v[C.ID - 1] || '');\n    if (!id || id.indexOf('test-') === 0) continue;\n    var services = [];\n    for (var k = 0; k < 7; k++) services.push(String(v[C.SVC - 1 + k] || ''));\n    out.push({\n      id: id,\n      client: String(v[C.CLIENT - 1] || ''),\n      biz: String(v[C.BIZ - 1] || ''),\n      contact: String(v[C.CONTACT - 1] || ''),\n      pkg: String(v[C.PKG - 1] || ''),\n      fee: String(v[C.FEE - 1] || ''),\n      start: ymd(v[C.START - 1]),\n      months: v[C.MONTHS - 1] === '' ? '' : Number(v[C.MONTHS - 1]),\n      till: ymd(v[C.TILL - 1]),\n      lastPay: ymd(v[C.LASTPAY - 1]),\n      next: ymd(v[C.NEXT - 1]),\n      status: String(v[C.STATUS - 1] || ''),\n      services: services,\n      notice: String(v[C.NOTICE - 1] || ''),\n      hours: String(v[C.HOURS - 1] || ''),\n      signClient: String(v[C.SIGNC - 1] || ''),\n      signProvider: String(v[C.SIGNP - 1] || ''),\n      output: String(v[C.OUT - 1] || ''),\n      created: stamp(v[C.CREATED - 1]),\n      updated: stamp(v[C.UPD - 1]),\n      agreement: String(v[C.FILE - 1] || ''),\n      payments: pays[id] || []\n    });\n  }\n  return out;\n}\n\n// every recorded payment, grouped by agreement id, newest first\nfunction readPayments() {\n  var sh = getPaySheet();\n  var last = sh.getLastRow();\n  var map = {};\n  if (last < 2) return map;\n  var rows = sh.getRange(2, 1, last - 1, 8).getValues();\n  for (var i = 0; i < rows.length; i++) {\n    var id = String(rows[i][6] || '');\n    if (!id) continue;\n    (map[id] = map[id] || []).push({\n      date: ymd(rows[i][0]), amount: String(rows[i][2] || ''),\n      from: ymd(rows[i][3]), to: ymd(rows[i][4]),\n      note: String(rows[i][5] || ''), receipt: String(rows[i][7] || '')\n    });\n  }\n  Object.keys(map).forEach(function (k) {\n    map[k].sort(function (a, b) { return a.date === b.date ? (a.receipt < b.receipt ? 1 : -1) : (a.date < b.date ? 1 : -1); });\n  });\n  return map;\n}\n\n/* ------------------------------------------------------------------ helpers */\n\n// Checks the owner PIN. After 8 wrong tries it refuses everything for 15 minutes.\nfunction checkPin(pin) {\n  var cache = CacheService.getScriptCache();\n  var fails = Number(cache.get('pinfails') || 0);\n  if (fails >= 8) return { ok: false, error: 'locked' };\n  if (pin === ADMIN_PIN) {\n    if (fails) cache.remove('pinfails');\n    return { ok: true };\n  }\n  cache.put('pinfails', String(fails + 1), 900);\n  note('Wrong PIN attempt ' + (fails + 1) + ' of 8');\n  return { ok: false, error: 'denied' };\n}\n\nfunction allowed(d) {\n  if (d && d.secret === SECRET) return true;\n  // Shows up in Executions > (click the run) > log. Lengths only, never the words themselves.\n  var msg = 'DENIED: the website sent a secret word of length ' + (d && d.secret ? String(d.secret).length : 0) +\n            ' but this script expects length ' + SECRET.length + '. They must be exactly the same.';\n  console.log(msg); note(msg);\n  return false;\n}\n\nfunction findRow(sh, id) {\n  var last = sh.getLastRow();\n  if (last < 2) return 0;\n  var ids = sh.getRange(2, C.ID, last - 1, 1).getValues();\n  for (var i = 0; i < ids.length; i++) {\n    if (String(ids[i][0]) === String(id)) return i + 2;\n  }\n  return 0;\n}\n\nfunction getSpreadsheet() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (ss) return ss;\n  if (SHEET_ID) return SpreadsheetApp.openById(SHEET_ID);\n  throw new Error('This script is not attached to a sheet. Open the sheet, choose Extensions > Apps Script, and paste the code there.');\n}\n\nfunction getSheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(SHEET_NAME);\n  if (!sh) sh = ss.insertSheet(SHEET_NAME);\n  if (sh.getLastRow() > 0 && sh.getLastColumn() < HEAD.length) {\n    var have = sh.getLastColumn();\n    sh.getRange(1, have + 1, 1, HEAD.length - have).setValues([HEAD.slice(have)]).setFontWeight('bold').setBackground('#eaf2dc');\n  }\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n    sh.setFrozenColumns(3);\n    sh.setColumnWidth(1, 120);\n    sh.setColumnWidth(2, 150);\n    sh.setColumnWidth(3, 190);\n    var status = sh.getRange('A2:A1000');\n    var rules = [\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Active').setBackground('#c8f0c0').setFontColor('#0b4d1b').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Expired').setBackground('#f9bebe').setFontColor('#7a1010').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Upcoming').setBackground('#f9dca4').setFontColor('#5b4300').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Payment pending').setBackground('#f7d9ca').setFontColor('#7a3300').setRanges([status]).build()\n    ];\n    sh.setConditionalFormatRules(rules);\n  }\n  return sh;\n}\n\nfunction getPaySheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(PAY_NAME);\n  if (!sh) sh = ss.insertSheet(PAY_NAME);\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, PAY_HEAD.length).setValues([PAY_HEAD]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n    sh.setColumnWidth(2, 190);\n    sh.setColumnWidth(4, 220);\n  }\n  return sh;\n}\n\n// Writes a problem into a tab called \"Script log\" so you can read it right in the sheet.\nfunction note(msg) {\n  try {\n    var ss = getSpreadsheet();\n    var sh = ss.getSheetByName('Script log') || ss.insertSheet('Script log');\n    if (sh.getLastRow() === 0) sh.appendRow(['When', 'What happened']);\n    sh.appendRow([new Date(), String(msg)]);\n  } catch (x) {}\n}\n\nfunction parseDate(s) {\n  var m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(s || ''));\n  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : '';\n}\n\nfunction ymd(v) {\n  return (v instanceof Date) ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd') : '';\n}\n\nfunction stamp(v) {\n  return (v instanceof Date) ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') : '';\n}\n\n// A, B, ... Z for a column number\nfunction letter(n) { return String.fromCharCode(64 + n); }\n\n// keeps numbers like 0987... as text so Sheets does not drop leading zeros\nfunction text(v) { return v === undefined || v === null ? '' : String(v); }\n\nfunction reply(msg) { return ContentService.createTextOutput(msg); }\n\nfunction json(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\n";
   function newSecret(){
     var s = '';
     try{
@@ -24261,6 +24565,20 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   function renderClient(c){
     $('dName').textContent = c.client || 'Unnamed client';
     var st = $('dStatus'); clear(st); st.appendChild(badge(statusOf(c)));
+    var ag = $('dAgreement'); clear(ag);
+    var url = c.agreement || '';
+    if(url && /^https:\/\/(drive|docs)\.google\.com\//.test(url)){
+      var a = document.createElement('a'); a.className = 'btn small primary'; a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      a.style.textDecoration = 'none'; a.textContent = 'Open saved agreement';
+      ag.appendChild(a);
+      var h1 = document.createElement('p'); h1.className = 'hint'; h1.style.marginTop = '8px';
+      h1.textContent = 'Confirmed on ' + (fmtStamp(c.created) || 'the first payment') + '. Saved once in your Google Drive and never replaced.';
+      ag.appendChild(h1);
+    } else {
+      var h2 = document.createElement('p'); h2.className = 'hint';
+      h2.textContent = 'No saved copy for this client. Copies are saved when an agreement is confirmed with its first payment.';
+      ag.appendChild(h2);
+    }
     var plan = $('dPlan'); clear(plan);
     kv(plan, 'Package', c.pkg);
     kv(plan, 'Monthly fee', c.fee ? '₹ ' + c.fee : '');
