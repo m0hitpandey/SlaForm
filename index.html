@@ -140,7 +140,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
         <label class="f">Monthly fee (₹)<input id="fee" type="text" inputmode="numeric" autocomplete="off"></label>
         <label class="f">Starting date<input id="start" type="date"></label>
       </div>
-      <p class="hint">Fee fills in from your price poster when you pick a package. You can change it.</p>
+      <p class="hint">Picking a package fills the fee and the services from your price poster. You can change anything after.</p>
     </div>
 
     <div class="card">
@@ -252,6 +252,16 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   var PACKAGES = {
     Basic:'2,499', Standard:'3,499', Growth:'4,499', Pro:'5,499', Advance:'9,999 (starting)'
   };
+  /* What each package fills in. Order of rows: Posts, Reels, Stories, Photo shoot,
+     Page handling, Customer support. [included, count]. Taken from the price poster;
+     everything stays editable after it fills in. Add-ons is never touched. */
+  var PLANS = {
+    Basic:    [['yes','5'], ['yes','5'], ['yes','10'], ['no',''],  ['no',''],        ['no','']],
+    Standard: [['yes','8'], ['yes','8'], ['yes','8'],  ['yes','1'],['no',''],        ['no','']],
+    Growth:   [['yes','6'], ['yes','6'], ['yes','6'],  ['yes',''], ['yes','Ongoing'],['no','']],
+    Pro:      [['yes','12'],['yes','10'],['yes','12'], ['yes','3'],['yes','Ongoing'],['no','']],
+    Advance:  [['yes','15'],['yes','12'],['yes','15'], ['yes','4'],['yes','Ongoing'],['yes','Ongoing']]
+  };
   var SERVICES = [
     {name:'Posts', count:'', delivery:'Delivery day decided by Service Provider'},
     {name:'Reels (edited from Client’s video)', count:'', delivery:'After Client provides the video; delivery day decided by Service Provider'},
@@ -351,7 +361,11 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   });
   $('pkg').addEventListener('change', function(){
     state.pkg = $('pkg').value;
-    if(PACKAGES[state.pkg]){ state.fee = PACKAGES[state.pkg]; $('fee').value = state.fee; }
+    if(PACKAGES[state.pkg]){ state.fee = PACKAGES[state.pkg]; }
+    if(PLANS[state.pkg]){
+      PLANS[state.pkg].forEach(function(p, i){ state.rows[i].inc = p[0]; state.rows[i].count = p[1]; });
+    }
+    pushToForm();
     render();
   });
 
