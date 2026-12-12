@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jatayu SLA – Fill and download</title>
-<meta name="description" content="A form that fills in the Jatayu Digital Solutions social media Service Level Agreement. Type the client details, tick the services, see the A4 agreement update live, then download it as a PDF. Looks like a simple agreement generator or invoice maker.">
+<title>Jatayu SLA – Fill, review, download</title>
+<meta name="description" content="A two-step form that fills in the Jatayu Digital Solutions social media Service Level Agreement. Step one collects the client details, services and signatures. Step two shows the finished A4 agreement to review, then download as a PDF. Drafts can be saved on the device. Looks like a simple agreement generator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
@@ -19,18 +19,18 @@
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
   --bg:#f1f4ec; --card:#ffffff; --ink:#0f2a1f; --muted:#48604f; --line:#c5d1c8; --field:#ffffff;
-  --accent:#c8f03c; --accent-ink:#0f2a1f; --focus:#1d4ed8; --warn-bg:#fff6d6; --warn-ink:#5b4300;
+  --accent:#c8f03c; --accent-ink:#0f2a1f; --focus:#1d4ed8; --warn-bg:#fff6d6; --warn-ink:#5b4300; --err:#b42318;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0b1510; --card:#13241b; --ink:#e8f0e3; --muted:#a6bcad; --line:#2d4738; --field:#0f1d16;
-    --focus:#8fb4ff; --warn-bg:#3a3110; --warn-ink:#f3e3a0; color-scheme:dark;
+    --focus:#8fb4ff; --warn-bg:#3a3110; --warn-ink:#f3e3a0; --err:#ffa89d; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0b1510; --card:#13241b; --ink:#e8f0e3; --muted:#a6bcad; --line:#2d4738; --field:#0f1d16;
-  --focus:#8fb4ff; --warn-bg:#3a3110; --warn-ink:#f3e3a0; color-scheme:dark;
+  --focus:#8fb4ff; --warn-bg:#3a3110; --warn-ink:#f3e3a0; --err:#ffa89d; color-scheme:dark;
 }
 [hidden]{display:none !important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -42,39 +42,40 @@ button,input,select{font:inherit;color:inherit}
 
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 20px}
 .bar h1{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.01em;flex:1 1 220px}
-.bar h1 small{display:block;font-family:Inter,sans-serif;font-weight:400;font-size:13px;color:var(--muted);letter-spacing:0}
+.bar h1 small{display:block;font-family:Inter,sans-serif;font-weight:500;font-size:13px;color:var(--muted);letter-spacing:0}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .btn{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;min-height:44px}
 .btn:hover{background:var(--line)}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-ink)}
 .btn.primary:hover{filter:brightness(0.95)}
 .btn[disabled]{opacity:.6;cursor:progress}
+.btn.small{min-height:36px;padding:5px 12px;font-size:13px}
 
-.wrap{display:grid;grid-template-columns:minmax(300px,440px) minmax(0,1fr);gap:24px;padding:20px;max-width:1500px;margin:0 auto;align-items:start}
-@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
-
-.form{display:flex;flex-direction:column;gap:16px}
+.page{max-width:680px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.page.review{max-width:860px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .card h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--muted)}
 .f input,.f select,.svc input,.svc select{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px;color:var(--ink);width:100%;font-size:15px}
+.f input[aria-invalid="true"],.f select[aria-invalid="true"]{border-color:var(--err);border-width:2px}
+.err{font-size:12.5px;min-height:0;color:var(--err);font-weight:500}
+.req{color:var(--err)}
 .hint{margin:0;font-size:13px;color:var(--muted)}
 .svc{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
 .svc .name{font-weight:600;font-size:14px}
 .svc .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .svc label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:500}
 .svc .wide{grid-column:1 / -1}
-.note{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:10px 12px;font-size:13px}
-.note[hidden]{display:none}
-.status{font-size:13px;color:var(--muted);min-height:20px}
+.note{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:10px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.status{font-size:13.5px;color:var(--muted);min-height:20px}
+.status.bad{color:var(--err);font-weight:500}
+.bottom{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding-bottom:12px}
 
-.preview{min-width:0}
-.previewHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px}
-.previewHead strong{font-family:'Space Grotesk',sans-serif;font-size:16px}
-.previewHead span{font-size:13px;color:var(--muted)}
-#scaler{overflow:hidden;border:1px solid var(--line);border-radius:6px;background:#ffffff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.reviewHead{display:flex;flex-direction:column;gap:2px}
+.reviewHead strong{font-family:'Space Grotesk',sans-serif;font-size:18px}
+#scaler{overflow:hidden;border:1px solid var(--line);border-radius:6px;background:#ffffff;box-shadow:0 1px 2px rgba(0,0,0,.08);margin:0 auto}
 
 /* ---------- the A4 paper (always white, dark ink) ---------- */
 .paper{width:794px;height:1120px;box-sizing:border-box;padding:32px 48px 44px;background:#ffffff;color:#0f2a1f;font-family:Inter,sans-serif;display:flex;flex-direction:column;gap:10px;overflow:hidden;transform-origin:top left}
@@ -87,14 +88,13 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
 .a-t td{border-right:1px solid #b9c7bd}
 .a-t tr td:last-child,.a-t tr th:last-child{border-right:0}
 .a-t tbody tr:last-child td,.a-t tbody tr:last-child th{border-bottom:0}
-.a-t td{min-height:22px}
 
 @media print{
   @page{size:A4;margin:0}
   html,body{background:#ffffff}
-  .bar,.form,.previewHead,body::before{display:none !important}
-  .wrap{display:block;padding:0;max-width:none}
-  #scaler{width:794px !important;height:1120px !important;border:0;box-shadow:none;border-radius:0}
+  .bar,#viewForm,.reviewHead,#status2,#actReview,body::before{display:none !important}
+  .page{max-width:none;padding:0;display:block}
+  #scaler{width:794px !important;height:1120px !important;border:0;box-shadow:none;border-radius:0;margin:0}
   #paper{transform:none !important}
 }
 </style>
@@ -102,30 +102,34 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
 <body>
 
 <header class="bar">
-  <h1>Jatayu SLA – fill and download<small>Fill the form, check the A4 page, download the PDF.</small></h1>
-  <div class="actions">
-    <button class="btn" id="clearBtn" type="button">Clear form</button>
-    <button class="btn" id="printBtn" type="button">Print</button>
-    <button class="btn primary" id="pdfBtn" type="button">Download PDF</button>
-  </div>
+  <h1><span id="title">Jatayu SLA</span><small id="step">Step 1 of 2 · Fill in the details</small></h1>
 </header>
 
-<main class="wrap">
-  <section class="form" aria-label="Agreement details">
+<main>
+  <!-- ================= STEP 1: FILL ================= -->
+  <div class="page" id="viewForm">
+
+    <div class="note" id="draftNote" hidden>
+      <span id="draftText"></span>
+      <button class="btn small" id="draftDel" type="button">Delete draft</button>
+    </div>
 
     <div class="card">
       <h2>Client</h2>
-      <label class="f">Client / business name<input id="client" type="text" autocomplete="off"></label>
+      <label class="f"><span>Client / business name <span class="req" aria-hidden="true">*</span></span>
+        <input id="client" type="text" autocomplete="off" aria-required="true" aria-describedby="clientErr">
+        <span class="err" id="clientErr" role="alert"></span>
+      </label>
       <div class="row2">
         <label class="f">Business type<input id="bizType" type="text" autocomplete="off" placeholder="Retail, salon, restaurant…"></label>
-        <label class="f">Contact number<input id="contact" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="10-digit mobile number" aria-describedby="contactMsg"><span id="contactMsg" role="alert" style="font-size:12px;min-height:16px;color:#b42318"></span></label>
+        <label class="f">Contact number<input id="contact" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="10-digit mobile number" aria-describedby="contactMsg"><span class="err" id="contactMsg" role="alert"></span></label>
       </div>
     </div>
 
     <div class="card">
       <h2>Package</h2>
-      <label class="f">Selected package
-        <select id="pkg">
+      <label class="f"><span>Selected package <span class="req" aria-hidden="true">*</span></span>
+        <select id="pkg" aria-required="true" aria-describedby="pkgErr">
           <option value="">Choose a package</option>
           <option value="Basic">Basic</option>
           <option value="Standard">Standard</option>
@@ -134,8 +138,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
           <option value="Advance">Advance</option>
           <option value="Custom">Custom (type below)</option>
         </select>
+        <span class="err" id="pkgErr" role="alert"></span>
       </label>
-      <label class="f" id="pkgCustomWrap" hidden>Custom package name<input id="pkgCustom" type="text" autocomplete="off"></label>
+      <label class="f" id="pkgCustomWrap" hidden>Custom package name<input id="pkgCustom" type="text" autocomplete="off" aria-describedby="pkgErr"></label>
       <div class="row2">
         <label class="f">Monthly fee (₹)<input id="fee" type="text" inputmode="numeric" autocomplete="off"></label>
         <label class="f">Starting date<input id="start" type="date"></label>
@@ -167,7 +172,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
           <label class="f">Date<input id="signClientDate" type="date"></label>
           <label class="f">Signature photo<input id="sigClientFile" type="file" accept="image/*"></label>
         </div>
-        <button class="btn" id="sigClientRemove" type="button" hidden>Remove client signature</button>
+        <button class="btn small" id="sigClientRemove" type="button" hidden>Remove client signature</button>
       </div>
       <div class="svc">
         <div class="name">Service Provider — Jatayu Digital Solutions</div>
@@ -176,18 +181,27 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
           <label class="f">Date<input id="signProviderDate" type="date"></label>
           <label class="f">Signature photo<input id="sigProviderFile" type="file" accept="image/*"></label>
         </div>
-        <button class="btn" id="sigProviderRemove" type="button" hidden>Remove provider signature</button>
+        <button class="btn small" id="sigProviderRemove" type="button" hidden>Remove provider signature</button>
       </div>
       <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted)"><input id="cleanBg" type="checkbox" checked style="width:18px;height:18px;margin-top:2px;flex:none"> <span>Remove the paper background from signature photos</span></label>
-      <p class="hint">Signature photos are not saved. If you close the page, upload them again.</p>
+      <p class="hint">Signature photos stay on this page. They are kept only if you save a draft.</p>
     </div>
 
-    
+    <p class="hint"><span class="req" aria-hidden="true">*</span> Required. Data is cleared when you refresh the page. Use Save as draft to keep it on this device.</p>
     <div class="status" id="status" role="status" aria-live="polite"></div>
-  </section>
+    <div class="actions bottom" id="actForm">
+      <button class="btn" id="clearBtn" type="button">Clear form</button>
+      <button class="btn" id="draftBtn" type="button">Save as draft</button>
+      <button class="btn primary" id="reviewBtn" type="button">Review form</button>
+    </div>
+  </div>
 
-  <section class="preview" aria-label="A4 preview">
-    <div class="previewHead"><strong>Preview</strong><span>A4 · updates as you type</span></div>
+  <!-- ================= STEP 2: REVIEW ================= -->
+  <div class="page review" id="viewReview" hidden>
+    <div class="reviewHead" id="reviewHead" tabindex="-1">
+      <strong>Review the agreement</strong>
+      <span class="hint">Check every detail. The buttons to go back, print or download are at the bottom of the page.</span>
+    </div>
     <div id="scaler">
       <div id="paper" class="paper">
 
@@ -258,25 +272,29 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
 
       </div>
     </div>
-  </section>
+    <div class="status" id="status2" role="status" aria-live="polite"></div>
+    <div class="actions bottom" id="actReview">
+      <button class="btn" id="backBtn" type="button">Back to edit</button>
+      <button class="btn" id="printBtn" type="button">Print</button>
+      <button class="btn primary" id="pdfBtn" type="button">Download PDF</button>
+    </div>
+  </div>
 </main>
 
 <script>
 (function(){
   'use strict';
-  var STORE_KEY = 'jatayu-sla-form-v1';
-  var PACKAGES = {
-    Basic:'2,499', Standard:'3,499', Growth:'4,499', Pro:'5,499', Advance:'9,999 (starting)'
-  };
-  /* What each package fills in. Order of rows: Posts, Reels, Stories, Photo shoot,
-     Page handling, Customer support. [included, count]. Taken from the price poster;
+  var DRAFT_KEY = 'jatayu-sla-draft-v1';
+  var PACKAGES = { Basic:'2,499', Standard:'3,499', Growth:'4,499', Pro:'5,499', Advance:'9,999 (starting)' };
+  /* What each package fills in. Row order: Posts, Reels, Stories, Photo shoot,
+     Page handling, Customer support. [included, count]. From the price poster;
      everything stays editable after it fills in. Add-ons is never touched. */
   var PLANS = {
-    Basic:    [['yes','5'], ['yes','5'], ['yes','10'], ['no',''],  ['no',''],        ['no','']],
-    Standard: [['yes','8'], ['yes','8'], ['yes','8'],  ['yes','1'],['no',''],        ['no','']],
-    Growth:   [['yes','6'], ['yes','6'], ['yes','6'],  ['yes',''], ['yes','Ongoing'],['no','']],
-    Pro:      [['yes','12'],['yes','10'],['yes','12'], ['yes','3'],['yes','Ongoing'],['no','']],
-    Advance:  [['yes','15'],['yes','12'],['yes','15'], ['yes','4'],['yes','Ongoing'],['yes','Ongoing']]
+    Basic:    [['yes','5'], ['yes','5'], ['yes','10'], ['no',''],   ['no',''],         ['no','']],
+    Standard: [['yes','8'], ['yes','8'], ['yes','8'],  ['yes','1'], ['no',''],         ['no','']],
+    Growth:   [['yes','6'], ['yes','6'], ['yes','6'],  ['yes',''],  ['yes','Ongoing'], ['no','']],
+    Pro:      [['yes','12'],['yes','10'],['yes','12'], ['yes','3'], ['yes','Ongoing'], ['no','']],
+    Advance:  [['yes','15'],['yes','12'],['yes','15'], ['yes','4'], ['yes','Ongoing'], ['yes','Ongoing']]
   };
   var SERVICES = [
     {name:'Posts', count:'', delivery:'Delivery day decided by Service Provider'},
@@ -287,46 +305,31 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     {name:'Customer support', count:'Ongoing', delivery:'Via Web, Google Business and WhatsApp Business; reply within ____ working hours', support:true},
     {name:'Add-ons / other', count:'', delivery:''}
   ];
-
-  function blankState(){
-    return {
-      client:'', bizType:'', contact:'', pkg:'', pkgCustom:'', fee:'', start:'',
-      notice:'', hours:'', signClient:'', signProvider:'', signClientDate:'', signProviderDate:'',
-      rows: SERVICES.map(function(s){ return {inc:'', count:s.count, delivery:s.delivery}; })
-    };
-  }
-  var state = blankState();
-
-  /* ---- load saved draft (storage can be empty or blocked) ---- */
-  try{
-    var raw = localStorage.getItem(STORE_KEY);
-    if(raw){
-      var saved = JSON.parse(raw);
-      if(saved && typeof saved === 'object'){
-        var base = blankState();
-        Object.keys(base).forEach(function(k){ if(k!=='rows' && typeof saved[k]==='string') base[k]=saved[k]; });
-        if(Array.isArray(saved.rows) && saved.rows.length===SERVICES.length){
-          base.rows = saved.rows.map(function(r,i){
-            return {
-              inc: (r && (r.inc==='yes'||r.inc==='no')) ? r.inc : '',
-              count: (r && typeof r.count==='string') ? r.count : SERVICES[i].count,
-              delivery: (r && typeof r.delivery==='string') ? r.delivery : SERVICES[i].delivery
-            };
-          });
-        }
-        base.contact = (base.contact || '').replace(/\D/g,'').slice(0,10);
-        state = base;
-      }
-    }
-  }catch(e){}
-
-  function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+  var TEXT_KEYS = ['client','bizType','contact','pkg','pkgCustom','fee','start','notice','hours','signClient','signProvider','signClientDate','signProviderDate'];
 
   var $ = function(id){ return document.getElementById(id); };
   var BLANK = '____________________';
 
-  function fmtDate(v){
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return '____ / ____ / ________';
+  function blankState(){
+    var o = {};
+    TEXT_KEYS.forEach(function(k){ o[k] = ''; });
+    o.rows = SERVICES.map(function(s){ return {inc:'', count:s.count, delivery:s.delivery}; });
+    return o;
+  }
+  var state = blankState();
+  var sig = {client:null, provider:null};
+  var dirty = false;
+
+  /* ---------- status line (shown on whichever page is open) ---------- */
+  function setStatus(t, bad){
+    ['status','status2'].forEach(function(id){
+      var el = $(id); el.textContent = t || ''; el.className = 'status' + (bad ? ' bad' : '');
+    });
+  }
+
+  /* ---------- helpers ---------- */
+  function fmtDate(v, blank){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return blank;
     var p = v.split('-');
     return p[2]+' / '+p[1]+' / '+p[0];
   }
@@ -340,8 +343,18 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     el.style.whiteSpace = 'pre-wrap';
     return el;
   }
+  function cleanPhone(v){
+    var d = String(v || '').replace(/\D/g, '');
+    if(d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+    if(d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+    return d.slice(0, 10);
+  }
+  function phoneMsg(){
+    var n = state.contact.length;
+    $('contactMsg').textContent = (n > 0 && n < 10) ? 'Enter all 10 digits (' + n + '/10).' : '';
+  }
 
-  /* ---- build the service cards in the form ---- */
+  /* ---------- build the service cards ---------- */
   var list = $('svcList');
   SERVICES.forEach(function(s, i){
     var box = document.createElement('div'); box.className = 'svc';
@@ -367,55 +380,65 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     box.appendChild(name); box.appendChild(grid);
     list.appendChild(box);
 
-    sel.addEventListener('change', function(){ state.rows[i].inc = sel.value; render(); });
-    cnt.addEventListener('input', function(){ state.rows[i].count = cnt.value; render(); });
-    del.addEventListener('input', function(){ state.rows[i].delivery = del.value; render(); });
+    sel.addEventListener('change', function(){ state.rows[i].inc = sel.value; touch(); });
+    cnt.addEventListener('input', function(){ state.rows[i].count = cnt.value; touch(); });
+    del.addEventListener('input', function(){ state.rows[i].delivery = del.value; touch(); });
   });
 
-  /* ---- simple text fields ---- */
+  /* ---------- inputs ---------- */
   ['client','bizType','pkgCustom','fee','start','notice','hours','signClient','signProvider','signClientDate','signProviderDate'].forEach(function(k){
-    $(k).addEventListener('input', function(){ state[k] = $(k).value; render(); });
+    $(k).addEventListener('input', function(){
+      state[k] = $(k).value;
+      if(k === 'client') clearErr('client');
+      if(k === 'pkgCustom') clearErr('pkg');
+      touch();
+    });
   });
-  /* contact: digits only, exactly 10 */
-  function cleanPhone(v){
-    var d = String(v || '').replace(/\D/g, '');
-    if(d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
-    if(d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
-    return d.slice(0, 10);
-  }
-  function phoneMsg(){
-    var n = state.contact.length;
-    $('contactMsg').textContent = (n > 0 && n < 10) ? 'Enter all 10 digits (' + n + '/10).' : '';
-  }
   $('contact').addEventListener('input', function(){
     state.contact = cleanPhone($('contact').value);
     $('contact').value = state.contact;
-    phoneMsg(); render();
+    phoneMsg(); touch();
   });
   $('pkg').addEventListener('change', function(){
     state.pkg = $('pkg').value;
+    clearErr('pkg');
     if(PACKAGES[state.pkg]){ state.fee = PACKAGES[state.pkg]; }
     if(PLANS[state.pkg]){
       PLANS[state.pkg].forEach(function(p, i){ state.rows[i].inc = p[0]; state.rows[i].count = p[1]; });
     }
-    pushToForm();
-    render();
+    pushToForm(); touch();
   });
 
   function pushToForm(){
-    ['client','bizType','contact','pkgCustom','fee','start','notice','hours','signClient','signProvider','signClientDate','signProviderDate'].forEach(function(k){ $(k).value = state[k]; });
-    $('pkg').value = state.pkg;
-    phoneMsg();
+    TEXT_KEYS.forEach(function(k){ $(k).value = state[k]; });
     state.rows.forEach(function(r,i){ $('inc'+i).value = r.inc; $('cnt'+i).value = r.count; $('del'+i).value = r.delivery; });
+    phoneMsg();
+  }
+  function touch(){ dirty = true; render(); }
+
+  /* ---------- required fields ---------- */
+  function setErr(which, msg){
+    var el = $(which+'Err'); el.textContent = msg;
+    var input = which === 'pkg' ? ($('pkg').value === 'Custom' ? $('pkgCustom') : $('pkg')) : $(which);
+    input.setAttribute('aria-invalid', 'true');
+    if(which === 'pkg'){ $('pkg').setAttribute('aria-invalid', 'true'); }
+  }
+  function clearErr(which){
+    $(which+'Err').textContent = '';
+    if(which === 'pkg'){ $('pkg').removeAttribute('aria-invalid'); $('pkgCustom').removeAttribute('aria-invalid'); }
+    else { $(which).removeAttribute('aria-invalid'); }
+  }
+  function validate(){
+    var first = null;
+    clearErr('client'); clearErr('pkg');
+    if(!state.client.trim()){ setErr('client', 'Enter the client or business name.'); first = first || $('client'); }
+    if(!state.pkg){ setErr('pkg', 'Choose a package.'); first = first || $('pkg'); }
+    else if(state.pkg === 'Custom' && !state.pkgCustom.trim()){ setErr('pkg', 'Type the custom package name.'); first = first || $('pkgCustom'); }
+    if(state.contact && state.contact.length !== 10){ phoneMsg(); first = first || $('contact'); }
+    return first;
   }
 
-  /* ---- signature photos (kept in memory only) ---- */
-  var sig = {client:null, provider:null};
-  function shortDate(v){
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return '__ / __ / ____';
-    var p = v.split('-');
-    return p[2]+' / '+p[1]+' / '+p[0];
-  }
+  /* ---------- paint the A4 page (values are set as text, never as markup) ---------- */
   function paintSig(who, url){
     var box = $('p-sig'+who);
     while(box.firstChild) box.removeChild(box.firstChild);
@@ -425,6 +448,41 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     im.style.cssText = 'position:absolute;left:0;bottom:1px;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain';
     box.appendChild(im);
   }
+  function render(){
+    $('pkgCustomWrap').hidden = state.pkg !== 'Custom';
+    var pkgName = state.pkg === 'Custom' ? state.pkgCustom : state.pkg;
+    $('p-client').textContent = state.client || BLANK;
+    $('p-biz').textContent = state.bizType || BLANK;
+    $('p-contact').textContent = state.contact || BLANK;
+    $('p-pkg').textContent = pkgName || BLANK;
+    $('p-fee').textContent = state.fee ? '₹ '+state.fee : BLANK;
+    $('p-start').textContent = fmtDate(state.start, '____ / ____ / ________');
+    $('p-notice').textContent = state.notice || '____';
+    $('p-signClient').textContent = state.signClient || '______________________';
+    $('p-signProvider').textContent = state.signProvider || '______________';
+    $('p-dateClient').textContent = fmtDate(state.signClientDate, '__ / __ / ____');
+    $('p-dateProvider').textContent = fmtDate(state.signProviderDate, '__ / __ / ____');
+    paintSig('Client', sig.client);
+    paintSig('Provider', sig.provider);
+    $('sigClientRemove').hidden = !sig.client;
+    $('sigProviderRemove').hidden = !sig.provider;
+
+    var body = $('p-rows');
+    while(body.firstChild) body.removeChild(body.firstChild);
+    SERVICES.forEach(function(s, i){
+      var r = state.rows[i];
+      var tr = document.createElement('tr');
+      var delivery = r.delivery;
+      if(s.support && state.hours) delivery = delivery.replace('____', state.hours);
+      tr.appendChild(cell('th', s.name, 'row'));
+      tr.appendChild(cell('td', incText(r.inc)));
+      tr.appendChild(cell('td', r.count || '\u00a0'));
+      tr.appendChild(cell('td', delivery || '\u00a0'));
+      body.appendChild(tr);
+    });
+  }
+
+  /* ---------- signature photos ---------- */
   function processSignature(file, done){
     var url = URL.createObjectURL(file);
     var img = new Image();
@@ -471,83 +529,136 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     file.addEventListener('change', function(){
       var f = file.files && file.files[0];
       if(!f) return;
-      if(!/^image\//.test(f.type)){ setStatus('Please choose an image file.'); file.value = ''; return; }
-      if(f.size > 15 * 1024 * 1024){ setStatus('That photo is too large. Use one under 15 MB.'); file.value = ''; return; }
+      if(!/^image\//.test(f.type)){ setStatus('Please choose an image file.', true); file.value = ''; return; }
+      if(f.size > 15 * 1024 * 1024){ setStatus('That photo is too large. Use one under 15 MB.', true); file.value = ''; return; }
       setStatus('Preparing the signature…');
       processSignature(f, function(url){
-        if(!url){ setStatus('Could not read that photo. Try another one.'); return; }
-        sig[key] = url; setStatus('Signature added. Check the preview.'); render();
+        if(!url){ setStatus('Could not read that photo. Try another one.', true); return; }
+        sig[key] = url; setStatus('Signature added. You will see it on the review page.'); touch();
       });
     });
-    rm.addEventListener('click', function(){ sig[key] = null; file.value = ''; setStatus('Signature removed.'); render(); });
+    rm.addEventListener('click', function(){ sig[key] = null; file.value = ''; setStatus('Signature removed.'); touch(); });
   }
-  function setStatus(t){ $('status').textContent = t; }
   wireSig('Client', 'client');
   wireSig('Provider', 'provider');
   $('cleanBg').addEventListener('change', function(){ setStatus('Upload the photo again to apply this setting.'); });
 
-  /* ---- paint the preview (values are set as text, never as markup) ---- */
-  function render(){
-    $('pkgCustomWrap').hidden = state.pkg !== 'Custom';
-    var pkgName = state.pkg === 'Custom' ? state.pkgCustom : state.pkg;
-    $('p-client').textContent = state.client || BLANK;
-    $('p-biz').textContent = state.bizType || BLANK;
-    $('p-contact').textContent = state.contact || BLANK;
-    $('p-pkg').textContent = pkgName || BLANK;
-    $('p-fee').textContent = state.fee ? '₹ '+state.fee : BLANK;
-    $('p-start').textContent = fmtDate(state.start);
-    $('p-notice').textContent = state.notice || '____';
-    $('p-signClient').textContent = state.signClient || '______________________';
-    $('p-signProvider').textContent = state.signProvider || '______________';
-    $('p-dateClient').textContent = shortDate(state.signClientDate);
-    $('p-dateProvider').textContent = shortDate(state.signProviderDate);
-    paintSig('Client', sig.client);
-    paintSig('Provider', sig.provider);
-    $('sigClientRemove').hidden = !sig.client;
-    $('sigProviderRemove').hidden = !sig.provider;
-
-    var body = $('p-rows');
-    while(body.firstChild) body.removeChild(body.firstChild);
-    SERVICES.forEach(function(s, i){
-      var r = state.rows[i];
-      var tr = document.createElement('tr');
-      var delivery = r.delivery;
-      if(s.support && state.hours) delivery = delivery.replace('____', state.hours);
-      tr.appendChild(cell('th', s.name, 'row'));
-      tr.appendChild(cell('td', incText(r.inc)));
-      tr.appendChild(cell('td', r.count || '\u00a0'));
-      tr.appendChild(cell('td', delivery || '\u00a0'));
-      body.appendChild(tr);
-    });
-    save();
-    fit();
+  /* ---------- drafts: nothing is stored unless you press Save as draft ---------- */
+  function isPng(u){ return typeof u === 'string' && u.length < 2500000 && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(u); }
+  function readDraft(){
+    try{
+      var raw = localStorage.getItem(DRAFT_KEY);
+      if(!raw) return null;
+      var d = JSON.parse(raw);
+      if(!d || typeof d !== 'object' || !d.state) return null;
+      return d;
+    }catch(e){ return null; }
   }
+  function applyDraft(d){
+    var base = blankState(), s = d.state;
+    TEXT_KEYS.forEach(function(k){ if(typeof s[k] === 'string') base[k] = s[k]; });
+    base.contact = cleanPhone(base.contact);
+    if(Array.isArray(s.rows) && s.rows.length === SERVICES.length){
+      base.rows = s.rows.map(function(r, i){
+        return {
+          inc: (r && (r.inc === 'yes' || r.inc === 'no')) ? r.inc : '',
+          count: (r && typeof r.count === 'string') ? r.count : SERVICES[i].count,
+          delivery: (r && typeof r.delivery === 'string') ? r.delivery : SERVICES[i].delivery
+        };
+      });
+    }
+    state = base;
+    sig = {client: null, provider: null};
+    if(d.sig){ if(isPng(d.sig.client)) sig.client = d.sig.client; if(isPng(d.sig.provider)) sig.provider = d.sig.provider; }
+  }
+  function showDraftNote(){
+    var d = readDraft();
+    if(!d){ $('draftNote').hidden = true; return; }
+    var when = '';
+    try{ when = new Date(d.savedAt).toLocaleString([], {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}); }catch(e){}
+    $('draftText').textContent = 'A saved draft was loaded' + (when ? ' (saved ' + when + ')' : '') + '. Refreshing brings it back.';
+    $('draftNote').hidden = false;
+  }
+  function saveDraft(){
+    var pack = {v:1, savedAt:Date.now(), state:state, sig:sig};
+    try{
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(pack));
+      dirty = false;
+      setStatus('Draft saved on this device. It loads again when you reopen or refresh the page.');
+      showDraftNote();
+    }catch(e){
+      try{
+        pack.sig = {client:null, provider:null};
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(pack));
+        dirty = false;
+        setStatus('Draft saved, but the signature photos were too big to keep. Upload them again next time.');
+        showDraftNote();
+      }catch(e2){
+        setStatus('Could not save the draft. Your browser is blocking storage on this page.', true);
+      }
+    }
+  }
+  $('draftBtn').addEventListener('click', saveDraft);
+  $('draftDel').addEventListener('click', function(){
+    try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+    $('draftNote').hidden = true;
+    setStatus('Draft deleted. The form on screen is unchanged; refreshing will clear it.');
+  });
 
-  /* ---- scale the 794px page to the column ---- */
+  /* ---------- clear ---------- */
+  $('clearBtn').addEventListener('click', function(){
+    var b = $('clearBtn');
+    if(b.dataset.sure !== '1'){
+      b.dataset.sure = '1'; b.textContent = 'Tap again to clear';
+      setTimeout(function(){ b.dataset.sure = ''; b.textContent = 'Clear form'; }, 3000);
+      return;
+    }
+    b.dataset.sure = ''; b.textContent = 'Clear form';
+    state = blankState(); sig = {client:null, provider:null};
+    $('sigClientFile').value = ''; $('sigProviderFile').value = '';
+    clearErr('client'); clearErr('pkg');
+    pushToForm(); dirty = false; render(); setStatus('Form cleared. A saved draft, if any, is not touched.');
+  });
+
+  /* ---------- the two pages ---------- */
   var paper = $('paper'), scaler = $('scaler'), PW = 794, PH = 1120;
   function fit(){
-    var col = scaler.parentElement.clientWidth;
+    var holder = scaler.parentElement;
+    var col = holder.clientWidth - 40;
+    if(col <= 0) return;
     var s = Math.max(0.3, Math.min(1, col / PW));
     scaler.style.width = Math.round(PW * s) + 'px';
     scaler.style.height = Math.round(PH * s) + 'px';
     paper.style.transform = 'scale(' + s + ')';
   }
   window.addEventListener('resize', fit);
-  if(window.ResizeObserver){ new ResizeObserver(fit).observe(scaler.parentElement); }
 
-  /* ---- clear ---- */
-  $('clearBtn').addEventListener('click', function(){
-    if($('clearBtn').dataset.sure !== '1'){
-      $('clearBtn').dataset.sure = '1';
-      $('clearBtn').textContent = 'Tap again to clear';
-      setTimeout(function(){ $('clearBtn').dataset.sure = ''; $('clearBtn').textContent = 'Clear form'; }, 3000);
+  function showReview(){
+    var first = validate();
+    if(first){
+      setStatus('Fill the required fields (marked *) to review the form.', true);
+      first.focus();
+      if(first.scrollIntoView){ first.scrollIntoView({block:'center'}); }
       return;
     }
-    $('clearBtn').dataset.sure = ''; $('clearBtn').textContent = 'Clear form';
-    state = blankState(); sig = {client:null, provider:null}; $('sigClientFile').value = ''; $('sigProviderFile').value = ''; pushToForm(); render(); setStatus('Form cleared.');
-  });
+    render();
+    $('viewForm').hidden = true; $('viewReview').hidden = false;
+    $('step').textContent = 'Step 2 of 2 · Review and download';
+    setStatus('');
+    window.scrollTo(0, 0);
+    fit();
+    $('reviewHead').focus();
+  }
+  function showForm(){
+    $('viewReview').hidden = true; $('viewForm').hidden = false;
+    $('step').textContent = 'Step 1 of 2 · Fill in the details';
+    setStatus('');
+    window.scrollTo(0, 0);
+  }
+  $('reviewBtn').addEventListener('click', showReview);
+  $('backBtn').addEventListener('click', showForm);
 
-  /* ---- download as PDF ---- */
+  /* ---------- download ---------- */
   function fileName(){
     var n = (state.client || 'client').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40) || 'client';
     return 'SLA-' + n + '.pdf';
@@ -573,8 +684,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
             function(err){ document.body.removeChild(host); throw err; });
   }
   $('pdfBtn').addEventListener('click', function(){
-    if(state.contact && state.contact.length !== 10){ setStatus('Contact number must be exactly 10 digits.'); $('contact').focus(); return; }
-    if(typeof window.html2pdf !== 'function'){ setStatus('The PDF tool did not load. Check your internet and reload the page.'); return; }
+    if(typeof window.html2pdf !== 'function'){ setStatus('The PDF tool did not load. Check your internet and reload the page.', true); return; }
     var btn = $('pdfBtn'); btn.disabled = true; btn.textContent = 'Making PDF…'; setStatus('');
     buildPdf().then(function(blob){
       var url = URL.createObjectURL(blob);
@@ -585,19 +695,25 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     }).then(function(){
       setStatus('PDF ready. Check your Downloads folder.');
     }).catch(function(err){
-      setStatus('Could not make the PDF. Try the Print button and choose Save as PDF.');
+      setStatus('Could not make the PDF. Try the Print button and choose Save as PDF.', true);
     }).then(function(){
       btn.disabled = false; btn.textContent = 'Download PDF';
     });
   });
 
+  /* ---------- warn before leaving with unsaved data ---------- */
+  window.addEventListener('beforeunload', function(e){
+    if(dirty){ e.preventDefault(); e.returnValue = ''; }
+  });
+
+  /* ---------- start: blank form, or the saved draft ---------- */
+  var draft = readDraft();
+  if(draft){ applyDraft(draft); }
   pushToForm();
   render();
+  showDraftNote();
 
-  $('printBtn').addEventListener('click', function(){
-    if(state.contact && state.contact.length !== 10){ setStatus('Contact number must be exactly 10 digits.'); $('contact').focus(); return; }
-    window.print();
-  });
+  $('printBtn').addEventListener('click', function(){ window.print(); });
 })();
 </script>
 </body>
