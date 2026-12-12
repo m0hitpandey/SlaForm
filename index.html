@@ -118,7 +118,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       <label class="f">Client / business name<input id="client" type="text" autocomplete="off"></label>
       <div class="row2">
         <label class="f">Business type<input id="bizType" type="text" autocomplete="off" placeholder="Retail, salon, restaurant…"></label>
-        <label class="f">Contact number<input id="contact" type="tel" autocomplete="off"></label>
+        <label class="f">Contact number<input id="contact" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="10-digit mobile number" aria-describedby="contactMsg"><span id="contactMsg" role="alert" style="font-size:12px;min-height:16px;color:#b42318"></span></label>
       </div>
     </div>
 
@@ -298,6 +298,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
             };
           });
         }
+        base.contact = (base.contact || '').replace(/\D/g,'').slice(0,10);
         state = base;
       }
     }
@@ -356,8 +357,24 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   });
 
   /* ---- simple text fields ---- */
-  ['client','bizType','contact','pkgCustom','fee','start','notice','hours','signClient','signProvider'].forEach(function(k){
+  ['client','bizType','pkgCustom','fee','start','notice','hours','signClient','signProvider'].forEach(function(k){
     $(k).addEventListener('input', function(){ state[k] = $(k).value; render(); });
+  });
+  /* contact: digits only, exactly 10 */
+  function cleanPhone(v){
+    var d = String(v || '').replace(/\D/g, '');
+    if(d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+    if(d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+    return d.slice(0, 10);
+  }
+  function phoneMsg(){
+    var n = state.contact.length;
+    $('contactMsg').textContent = (n > 0 && n < 10) ? 'Enter all 10 digits (' + n + '/10).' : '';
+  }
+  $('contact').addEventListener('input', function(){
+    state.contact = cleanPhone($('contact').value);
+    $('contact').value = state.contact;
+    phoneMsg(); render();
   });
   $('pkg').addEventListener('change', function(){
     state.pkg = $('pkg').value;
@@ -372,6 +389,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   function pushToForm(){
     ['client','bizType','contact','pkgCustom','fee','start','notice','hours','signClient','signProvider'].forEach(function(k){ $(k).value = state[k]; });
     $('pkg').value = state.pkg;
+    phoneMsg();
     state.rows.forEach(function(r,i){ $('inc'+i).value = r.inc; $('cnt'+i).value = r.count; $('del'+i).value = r.delivery; });
   }
 
@@ -457,6 +475,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
             function(err){ document.body.removeChild(host); throw err; });
   }
   $('pdfBtn').addEventListener('click', function(){
+    if(state.contact && state.contact.length !== 10){ setStatus('Contact number must be exactly 10 digits.'); $('contact').focus(); return; }
     if(typeof window.html2pdf !== 'function'){ setStatus('The PDF tool did not load. Check your internet and reload the page.'); return; }
     var btn = $('pdfBtn'); btn.disabled = true; btn.textContent = 'Making PDF…'; setStatus('');
     buildPdf().then(function(blob){
@@ -477,7 +496,10 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   pushToForm();
   render();
 
-  $('printBtn').addEventListener('click', function(){ window.print(); });
+  $('printBtn').addEventListener('click', function(){
+    if(state.contact && state.contact.length !== 10){ setStatus('Contact number must be exactly 10 digits.'); $('contact').focus(); return; }
+    window.print();
+  });
 })();
 </script>
 </body>
