@@ -22663,10 +22663,101 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
 </nav>
 
 <main>
-  <!-- ================= HOME ================= -->
-  <div class="page home" id="viewHome">
+  <!-- ================= WELCOME: customer or admin ================= -->
+  <div class="page home" id="viewWelcome">
     <div class="homeHero">
-      <h2>What would you like to do?</h2>
+      <h2>Welcome</h2>
+      <p class="hint">How would you like to continue?</p>
+    </div>
+    <button class="homeCard" id="welCustomer" type="button">
+      <span class="hcIcon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c.6-4 4-6.5 8-6.5s7.4 2.5 8 6.5"></path></svg></span>
+      <span class="hcText"><strong>Customer</strong><span>See your plan, payments, receipts and agreement.</span></span>
+      <span class="hcGo" aria-hidden="true">›</span>
+    </button>
+    <button class="homeCard" id="welAdmin" type="button">
+      <span class="hcIcon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.3 7.8 8 9 4.7-1.2 8-4.5 8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span>
+      <span class="hcText"><strong>Admin</strong><span>New agreements, clients and payments for the Jatayu team.</span></span>
+      <span class="hcGo" aria-hidden="true">›</span>
+    </button>
+    <button class="homeCard" id="welPlans" type="button">
+      <span class="hcIcon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.2"></circle></svg></span>
+      <span class="hcText"><strong>Plan prices</strong><span>See every plan and the 20% first-month offer.</span></span>
+      <span class="hcGo" aria-hidden="true">›</span>
+    </button>
+  </div>
+
+  <!-- ================= CUSTOMER LOGIN ================= -->
+  <div class="page" id="viewCustLogin" hidden>
+    <div class="reviewHead" id="custLoginHead" tabindex="-1">
+      <strong>Customer login</strong>
+      <span class="hint">Type your mobile number and your password.</span>
+    </div>
+    <div class="card">
+      <label class="f">Mobile number<input id="custMobile" type="tel" inputmode="numeric" maxlength="18" autocomplete="username" placeholder="10-digit mobile number"></label>
+      <label class="f">Password<input id="custCode" type="password" autocomplete="current-password" spellcheck="false" maxlength="40"></label>
+      <label class="chk"><input type="checkbox" id="custShowLogin"><span>Show the password</span></label>
+      <div class="actions"><button class="btn primary" id="custLogin" type="button">Open my account</button></div>
+      <p class="hint"><b>First time?</b> Type the access code we sent you on WhatsApp in the Password box. Then you will choose your own password. Forgot your password? Ask us on WhatsApp, +91-8859924995, and we will send you a new code.</p>
+    </div>
+    <div class="status" id="statusC1" role="status" aria-live="polite"></div>
+    <div class="actions bottom"><button class="btn" id="custLoginBack" type="button">Back</button></div>
+  </div>
+
+  <!-- ================= CUSTOMER: CHOOSE A PASSWORD (first time) ================= -->
+  <div class="page" id="viewCustSet" hidden>
+    <div class="reviewHead" id="custSetHead" tabindex="-1">
+      <strong>Choose your password</strong>
+      <span class="hint">You will use it with your mobile number every time. The access code will stop working.</span>
+    </div>
+    <div class="card">
+      <label class="f">New password<input id="custNew" type="password" autocomplete="new-password" spellcheck="false" maxlength="40"></label>
+      <label class="f">Type it again<input id="custNew2" type="password" autocomplete="new-password" spellcheck="false" maxlength="40"></label>
+      <label class="chk"><input type="checkbox" id="custShowNew"><span>Show the password</span></label>
+      <p class="hint">At least 6 characters. Letters and numbers together are best. Please do not share it with anyone.</p>
+      <div class="actions"><button class="btn primary" id="custSave" type="button">Save and open my account</button></div>
+    </div>
+    <div class="status" id="statusC3" role="status" aria-live="polite"></div>
+    <div class="actions bottom"><button class="btn" id="custSetBack" type="button">Cancel</button></div>
+  </div>
+
+  <!-- ================= CUSTOMER: MY ACCOUNT ================= -->
+  <div class="page" id="viewCust" hidden>
+    <div class="reviewHead" id="custHead" tabindex="-1">
+      <strong id="custName"></strong>
+      <span id="custStatus"></span>
+    </div>
+    <div class="statRow" id="custStats"></div>
+    <div class="card" id="custPayCard">
+      <h2>Next payment</h2>
+      <p class="hint" id="custPayText"></p>
+      <input id="cpId" type="text" readonly hidden>
+      <p class="hint" id="cpSummary"></p>
+      <div id="cpQrBox" style="display:flex;justify-content:center"></div>
+      <div class="actions">
+        <a class="btn small primary" id="cpOpen" href="#" hidden style="text-decoration:none">Open in UPI app</a>
+        <button class="btn small" id="cpDownload" type="button">Download QR</button>
+        <button class="btn small" id="cpShare" type="button" hidden>Share…</button>
+        <button class="btn small" id="cpWhatsapp" type="button" hidden>WhatsApp</button>
+        <button class="btn small" id="cpCopy" type="button">Copy UPI ID</button>
+      </div>
+      <p class="hint">Scan with any UPI app. After you pay, please send us the payment screenshot on WhatsApp. We will update your account and send the receipt.</p>
+    </div>
+    <div class="card"><h2>Agreement</h2><div id="custAgreement"></div></div>
+    <div class="card"><h2>Payments and receipts</h2><div id="custPays"></div></div>
+    <div class="card" id="custHistCard" hidden><h2>Plan changes</h2><div id="custHist"></div></div>
+    <div class="card"><h2>Your plan</h2><div id="custPlan"></div></div>
+    <p class="hint" id="custUpdated"></p>
+    <div class="status" id="statusC2" role="status" aria-live="polite"></div>
+    <div class="actions bottom">
+      <button class="btn" id="custLogout" type="button">Log out</button>
+      <button class="btn primary" id="custRefresh" type="button">Refresh</button>
+    </div>
+  </div>
+
+  <!-- ================= HOME ================= -->
+  <div class="page home" id="viewHome" hidden>
+    <div class="homeHero">
+      <h2>Admin</h2>
       <p class="hint">Agreements and payments for your social media clients, in one place.</p>
     </div>
     <button class="homeCard" id="homeForm" type="button">
@@ -22685,6 +22776,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       <span class="hcGo" aria-hidden="true">›</span>
     </button>
     <div class="status" id="status0" role="status" aria-live="polite"></div>
+    <div class="actions"><button class="btn small" id="adminBack" type="button">Back to start</button></div>
   </div>
 
   <!-- ================= STEP 1: FILL ================= -->
@@ -22854,20 +22946,21 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     </div>
   </div>
 
-  <!-- ================= CLIENTS (owner) ================= -->
-  <div class="page" id="viewClients" hidden>
-    <div class="reviewHead" id="clientsHead" tabindex="-1">
-      <strong>Clients</strong>
-      <span class="hint">Every agreement from your Google Sheet. Tap a client to see the full plan and record a payment.</span>
+  <!-- ================= ADMIN LOGIN ================= -->
+  <div class="page" id="viewAdminLogin" hidden>
+    <div class="reviewHead" id="adminLoginHead" tabindex="-1">
+      <strong>Admin login</strong>
+      <span class="hint">Type your registered mobile number, your PIN and the authenticator code. Clients, Sheet settings and the locks will ask for the PIN again.</span>
     </div>
-    <div class="card" id="pinCard" hidden>
+    <div class="card" id="pinCard">
       <div id="pinMain" style="display:flex;flex-direction:column;gap:12px">
-        <h2>Owner PIN</h2>
+        <h2>Sign in</h2>
+        <label class="f">Registered mobile number<input id="adminMobile" type="tel" inputmode="numeric" maxlength="18" autocomplete="username" placeholder="10-digit mobile number"></label>
         <label class="f">PIN<input id="pinInput" type="password" autocomplete="off" inputmode="text"></label>
         <label class="f" id="codeWrap" hidden>Authenticator code<input id="codeInput" type="text" inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="6-digit code from your app"></label>
-        <p class="hint">Asked every time you open Clients. It is never written into the website file, so only you can open this list.</p>
+        <p class="hint">Asked every time you enter the Admin area. The PIN is never written into the website file.</p>
         <div class="actions">
-          <button class="btn small primary" id="pinUnlock" type="button">Unlock</button>
+          <button class="btn small primary" id="pinUnlock" type="button">Log in</button>
           <button class="btn small" id="forgotLink" type="button">Forgot PIN?</button>
         </div>
       </div>
@@ -22907,7 +23000,32 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
         </div>
       </div>
     </div>
-    <div id="clientsBody" hidden style="display:flex;flex-direction:column;gap:12px">
+    <div class="status" id="statusA1" role="status" aria-live="polite"></div>
+    <div class="actions bottom"><button class="btn" id="adminLoginBack" type="button">Back</button></div>
+  </div>
+
+  <!-- ================= OWNER GATE: Clients and Sheet settings ================= -->
+  <div class="page" id="viewOwnerGate" hidden>
+    <div class="reviewHead" id="gateHead" tabindex="-1">
+      <strong>Enter your PIN</strong>
+      <span class="hint">This part is only for the owner. Type your PIN and the authenticator code again.</span>
+    </div>
+    <div class="card">
+      <label class="f">PIN<input id="gatePin" type="password" autocomplete="off" inputmode="text"></label>
+      <label class="f" id="gateCodeWrap" hidden>Authenticator code<input id="gateCode" type="text" inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="6-digit code from your app"></label>
+      <div class="actions"><button class="btn primary" id="gateOk" type="button">Open</button></div>
+    </div>
+    <div class="status" id="statusG1" role="status" aria-live="polite"></div>
+    <div class="actions bottom"><button class="btn" id="gateBack" type="button">Back</button></div>
+  </div>
+
+  <!-- ================= CLIENTS (owner) ================= -->
+  <div class="page" id="viewClients" hidden>
+    <div class="reviewHead" id="clientsHead" tabindex="-1">
+      <strong>Clients</strong>
+      <span class="hint">Every agreement from your Google Sheet. Tap a client to see the full plan and record a payment.</span>
+    </div>
+    <div id="clientsBody" style="display:flex;flex-direction:column;gap:12px">
       <label class="f">Search<input id="clientSearch" type="search" autocomplete="off" placeholder="Client or business name"></label>
       <div class="chips" id="statusChips"></div>
       <div id="clientList" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -22915,7 +23033,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     <div class="status" id="status5" role="status" aria-live="polite"></div>
     <div class="actions bottom">
       <button class="btn" id="clientsBack" type="button">Back to home</button>
-      <button class="btn" id="clientsLock" type="button">Lock</button>
+      <button class="btn" id="clientsLock" type="button">Log out</button>
       <button class="btn primary" id="clientsRefresh" type="button">Refresh</button>
     </div>
   </div>
@@ -22934,7 +23052,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     </div>
     <div class="pane" id="pane0" role="tabpanel" aria-labelledby="tab0">
       <div class="card"><h2>Agreement</h2><div id="dAgreement"></div></div>
-      <div class="card"><h2>Plan</h2><div id="dPlan"></div></div>
+      <div class="card"><h2>Customer login</h2><div id="dCustomer"></div></div>
+      <div class="card"><h2>Plan</h2><div id="dPlan"></div><div class="actions" style="margin-top:10px"><button class="btn small" id="pcOpen" type="button">Change plan</button></div></div>
+      <div class="card" id="planHistCard" hidden><h2>Plan history</h2><div id="dPlanHist"></div></div>
       <div class="card"><h2>Client</h2><div id="dClient"></div></div>
       <div class="card"><h2>Services</h2><div id="dServices"></div></div>
       <div class="card"><h2>Terms and signatures</h2><div id="dTerms"></div></div>
@@ -23012,6 +23132,31 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       <button class="btn" id="plansShare" type="button">Share…</button>
       <button class="btn" id="plansPng" type="button">Download PNG</button>
       <button class="btn primary" id="plansPdf" type="button">Download PDF (A4)</button>
+    </div>
+  </div>
+
+  <!-- ================= CHANGE A CLIENT'S PLAN (admin) ================= -->
+  <div class="page" id="viewPlanChange" hidden>
+    <div class="reviewHead" id="pcHead" tabindex="-1">
+      <strong>Change plan</strong>
+      <span class="hint" id="pcFor"></span>
+    </div>
+    <div class="card">
+      <h2>Now</h2>
+      <div id="pcCurrent"></div>
+    </div>
+    <div class="card">
+      <h2>New plan</h2>
+      <label class="f">Plan<select id="pcPlan"></select></label>
+      <label class="f" id="pcCustomWrap" hidden>Custom plan name<input id="pcCustom" type="text" autocomplete="off"></label>
+      <label class="f">New monthly fee (₹)<input id="pcFee" type="text" inputmode="numeric" autocomplete="off"></label>
+      <div id="pcServices"></div>
+      <p class="hint" id="pcNote"></p>
+    </div>
+    <div class="status" id="statusP1" role="status" aria-live="polite"></div>
+    <div class="actions bottom">
+      <button class="btn" id="pcCancel" type="button">Cancel</button>
+      <button class="btn primary" id="pcConfirm" type="button">Change plan</button>
     </div>
   </div>
 
@@ -23254,7 +23399,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
 
   /* ---------- status line (shown on whichever page is open) ---------- */
   function setStatus(t, bad){
-    ['status0','status','status1','status2','status3','status4','status5','status6','status7','status8'].forEach(function(id){
+    ['status0','status','status1','status2','status3','status4','status5','status6','status7','status8','statusC1','statusC2','statusC3','statusP1','statusA1','statusG1'].forEach(function(id){
       var el = $(id); el.textContent = t || ''; el.className = 'status' + (bad ? ' bad' : '');
     });
   }
@@ -23345,6 +23490,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     var show = totpOn !== false;     /* unknown counts as "ask", so a code is never skipped by mistake */
     $('codeWrap').hidden = !show;
     ['svc', 'pay', 'offer'].forEach(function(p){ $(p + 'CodeInput').hidden = !show; });
+    $('gateCodeWrap').hidden = !show;
   }
   function loadAuthInfo(){
     if(!(SHEET_ENABLED && connected())) return Promise.resolve();
@@ -23352,8 +23498,8 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       totpOn = !!(j && j.totp); showCodeFields();
     }, function(){ showCodeFields(); });
   }
-  function checkPinRemote(pin, code){
-    var q = 'action=login&pin=' + encodeURIComponent(pin) + '&code=' + encodeURIComponent(code || '');
+  function checkPinRemote(pin, code, mobile, scope){
+    var q = 'action=login&pin=' + encodeURIComponent(pin) + '&code=' + encodeURIComponent(code || '') + '&mobile=' + encodeURIComponent(mobile || '') + (scope ? '&scope=' + encodeURIComponent(scope) : '');
     return fetch(scriptUrl(q)).then(function(r){ return r.json(); }).catch(function(){
       /* an older script has no sign-in: try the PIN check, then the client list */
       return fetch(scriptUrl('action=checkpin&pin=' + encodeURIComponent(pin))).then(function(r){ return r.json(); }).catch(function(){
@@ -23364,7 +23510,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   function signInMessage(j, hadCode){
     if(j && j.error === 'locked') return 'Too many wrong tries. Wait 15 minutes.';
     if(j && j.error === 'code') return hadCode ? 'That code is not right. Use the newest code, and check that the time on your phone is automatic.' : 'Type the authenticator code from your app.';
-    return 'Wrong PIN.';
+    return 'The mobile number or the PIN is not right.';
   }
   /* a service that is not in the package: count and delivery are greyed out and read "Not included" */
   function syncSvc(i){
@@ -23391,7 +23537,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       var pin = input.value.trim(), code = $(p + 'CodeInput').value.trim();
       if(!pin){ setStatus('Type the owner PIN.', true); return; }
       var btn = $(p + 'PinOk'); btn.disabled = true; setStatus('Checking…');
-      checkPinRemote(pin, code).then(function(j){
+      checkPinRemote(pin, code, adminMobileMem).then(function(j){
         if(j && j.ok){ svcUnlocked = true; applySvcLock(); setStatus('Unlocked.'); }
         else setStatus(signInMessage(j, !!code), true);
       }, function(){ setStatus('Could not check. Check your internet and try again.', true); })
@@ -23854,7 +24000,8 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
 
   /* ---------- screens ---------- */
   var paper = $('paper'), PW = 794, PH = 1120;
-  var ALL_VIEWS = ['viewHome','viewPlans','viewForm','viewReview','viewPayStep','viewDone','viewDrafts','viewSheet','viewClients','viewClient'];
+  var custToken = '', custActToken = '', inCustomerArea = false, plansFrom = 'home', currentView = '', afterAdmin = null, adminMobileMem = '', pendingMobile = '', clientsTok = '', ownerNext = null, wantClients = false;
+  var ALL_VIEWS = ['viewWelcome','viewAdminLogin','viewOwnerGate','viewCustLogin','viewCustSet','viewCust','viewPlanChange','viewHome','viewPlans','viewForm','viewReview','viewPayStep','viewDone','viewDrafts','viewSheet','viewClients','viewClient'];
   var STEP_OF = {viewForm:0, viewReview:1, viewPayStep:2, viewDone:3};
   function go(id, label){
     ALL_VIEWS.forEach(function(v){ $(v).hidden = v !== id; });
@@ -23867,8 +24014,14 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
         if(i === idx) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
       }
     }
-    if(id !== 'viewClients' && id !== 'viewClient') setPin('');
-    $('homeBtn').hidden = id === 'viewHome';
+    if(id === 'viewWelcome' || id === 'viewCustLogin' || id === 'viewCustSet' || id === 'viewCust') setPin('');
+    currentView = id;
+    if(id !== 'viewClients' && id !== 'viewClient' && id !== 'viewPlanChange') clientsTok = '';
+    if(id === 'viewHome'){ svcUnlocked = false; try{ applySvcLock(); }catch(e){} }
+    if(id !== 'viewCust') custToken = '';
+    if(id !== 'viewCustSet') custActToken = '';
+    $('homeBtn').hidden = id === 'viewWelcome';
+    inCustomerArea = id === 'viewCustLogin' || id === 'viewCustSet' || id === 'viewCust';
     $('step').textContent = label || '';
     setStatus('');
     window.scrollTo(0, 0);
@@ -23896,6 +24049,195 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       ? 'See every client, their plan and payment history, and record a new payment.'
       : (SHEET_ENABLED ? 'Not connected to the Google Sheet yet.' : 'Available on the main site, which is connected to the Google Sheet.');
   }
+  /* ---------- customer: log in with the mobile number and the access code, then look at your own account ---------- */
+  var custData = null, custCtx = null;
+  function customerReady(){ return SHEET_ENABLED && connected(); }
+  function showCustLogin(){
+    go('viewCustLogin', 'Customer login');
+    if(!customerReady()) setStatus('Customer login works on the main site, which is connected to the Google Sheet.', true);
+    $('custLoginHead').focus();
+  }
+  function custMessage(err){
+    return err === 'locked' ? 'Too many wrong tries for this number. Please wait 15 minutes, or ask us on WhatsApp.'
+         : err === 'denied' ? 'The mobile number or the password is not right. Please check both.'
+         : err === 'weak' ? 'The password must have 6 to 40 characters.'
+         : 'Something went wrong. Please try again.';
+  }
+  function custLogin(){
+    var mobile = cleanPhone($('custMobile').value), pw = $('custCode').value;
+    $('custMobile').value = mobile;
+    if(mobile.length !== 10){ setStatus('Type your 10-digit mobile number.', true); return; }
+    if(!pw.trim()){ setStatus('Type your password. First time? Type the access code we sent you.', true); return; }
+    if(!customerReady()){ setStatus('Customer login works on the main site, which is connected to the Google Sheet.', true); return; }
+    var btn = $('custLogin'); btn.disabled = true; setStatus('Checking…');
+    fetch(scriptUrl('action=clogin&mobile=' + encodeURIComponent(mobile) + '&pw=' + encodeURIComponent(pw.trim()))).then(function(r){ return r.json(); }).then(function(j){
+      if(j && j.ok && j.token && j.activate){
+        $('custCode').value = '';
+        go('viewCustSet', 'Choose your password');
+        custActToken = j.token;
+        $('custNew').value = ''; $('custNew2').value = '';
+        $('custSetHead').focus();
+        return;
+      }
+      if(j && j.ok && j.token){ $('custCode').value = ''; return loadCustomer(j.token, true); }
+      setStatus(custMessage(j && j.error), true);
+    }, function(){ setStatus('Could not reach the server. Check your internet and try again.', true); })
+    .then(function(){ btn.disabled = false; });
+  }
+  function custSavePassword(){
+    var a = $('custNew').value, b2 = $('custNew2').value;
+    if(a.length < 6){ setStatus('The password must have at least 6 characters.', true); return; }
+    if(a !== b2){ setStatus('The two passwords are not the same.', true); return; }
+    var btn = $('custSave'); btn.disabled = true; setStatus('Saving…');
+    fetch(scriptUrl('action=csetpw&token=' + encodeURIComponent(custActToken) + '&pw=' + encodeURIComponent(a))).then(function(r){ return r.json(); }).then(function(j){
+      if(j && j.ok && j.token){ $('custNew').value = ''; $('custNew2').value = ''; custActToken = ''; return loadCustomer(j.token, true); }
+      if(j && j.error === 'denied'){ showCustLogin(); setStatus('That took too long. Please log in again with your access code.', true); return; }
+      setStatus(custMessage(j && j.error), true);
+    }, function(){ setStatus('Could not reach the server. Check your internet and try again.', true); })
+    .then(function(){ btn.disabled = false; });
+  }
+  function loadCustomer(token, first){
+    return fetch(scriptUrl('action=me&token=' + encodeURIComponent(token))).then(function(r){ return r.json(); }).then(function(j){
+      if(!(j && j.ok && j.c)){
+        custToken = '';
+        if(first) setStatus(custMessage(j && j.error), true);
+        else { showCustLogin(); setStatus('Your session ended. Please log in again.', true); }
+        return;
+      }
+      custData = j; custToken = token;
+      renderCustomer(j);
+      if(first) go('viewCust', 'My account');
+      custToken = token;
+      $('custHead').focus();
+    }, function(){ setStatus('Could not reach the server. Check your internet and try again.', true); });
+  }
+  function renderCustomer(j){
+    var c = j.c;
+    $('custName').textContent = c.client || 'My account';
+    var st = $('custStatus'); clear(st); st.appendChild(badge(statusOf(c)));
+    var stats = $('custStats'); clear(stats);
+    [['Paid till', c.till ? fmtDay(c.till) : '—'], ['Next due', c.next ? fmtDay(c.next) : '—'], ['Months paid', c.months === '' ? '—' : String(c.months)]].forEach(function(s){
+      var box = document.createElement('div'); box.className = 'stat';
+      var l = document.createElement('span'); l.textContent = s[0];
+      var v = document.createElement('strong'); v.textContent = s[1];
+      box.appendChild(l); box.appendChild(v); stats.appendChild(box);
+    });
+    /* next payment */
+    var from = c.next || c.start || todayYmd();
+    var dl = c.next ? daysLeft(c.next) : null;
+    $('custPayText').textContent = c.next
+      ? 'Your next payment of ₹' + cleanAmount(planOn(c, c.next).fee) + ' is for ' + fmtDay(from) + ' to ' + fmtDay(monthEnd(from)) + (dl === null ? '' : dl < 0 ? ' (it was due ' + (-dl) + (dl === -1 ? ' day' : ' days') + ' ago).' : dl === 0 ? ' (due today).' : ' (due in ' + dl + (dl === 1 ? ' day).' : ' days).'))
+      : 'Your plan has no due date yet.';
+    var forNext = planOn(c, from);
+    custCtx = {client:{client:c.client, contact:c.contact, pkg:forNext.pkg}, amount:cleanAmount(forNext.fee), from:from, to:monthEnd(from)};
+    $('cpId').value = getUpi();
+    custUpi.refresh();
+    /* agreement */
+    var ag = $('custAgreement'); clear(ag);
+    if(c.hasAgreement){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small primary'; b.textContent = 'Download agreement (PDF)';
+      b.addEventListener('click', function(){ customerAgreementDownload(c, b); });
+      ag.appendChild(b);
+      var h = document.createElement('p'); h.className = 'hint'; h.style.marginTop = '8px'; h.textContent = 'Your signed agreement and the receipt of your first payment.'; ag.appendChild(h);
+    } else {
+      var h2 = document.createElement('p'); h2.className = 'hint'; h2.textContent = 'Your agreement copy is not online yet. Please ask us on WhatsApp and we will send it.'; ag.appendChild(h2);
+    }
+    /* payments and receipts */
+    var pays = $('custPays'); clear(pays);
+    if(!c.payments || !c.payments.length){
+      var p0 = document.createElement('p'); p0.className = 'hint'; p0.textContent = 'No payment is recorded yet.'; pays.appendChild(p0);
+    } else {
+      c.payments.forEach(function(x){
+        var row = document.createElement('div'); row.className = 'payRow';
+        var pm = document.createElement('div'); pm.className = 'pm';
+        var s1 = document.createElement('strong'); s1.textContent = '₹ ' + x.amount;
+        var s2 = document.createElement('span'); s2.textContent = 'Received ' + fmtDay(x.date);
+        pm.appendChild(s1); pm.appendChild(s2);
+        if(x.from && x.to){ var s3 = document.createElement('span'); s3.textContent = 'For ' + fmtDay(x.from) + ' to ' + fmtDay(x.to); pm.appendChild(s3); }
+        row.appendChild(pm);
+        if(x.receipt){
+          var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn small'; rb.textContent = 'Receipt';
+          rb.setAttribute('aria-label', 'Download receipt ' + x.receipt);
+          rb.addEventListener('click', function(){ customerReceipt(c, x, rb); });
+          row.appendChild(rb);
+        }
+        pays.appendChild(row);
+      });
+    }
+    /* plan changes (only if there was one) */
+    var hist = $('custHist'); clear(hist);
+    var hs = c.planHistory || [];
+    $('custHistCard').hidden = hs.length < 2;
+    hs.forEach(function(h, i){
+      var row = document.createElement('div'); row.className = 'payRow';
+      var pm = document.createElement('div'); pm.className = 'pm';
+      var s1 = document.createElement('strong'); s1.textContent = h.pkg + ' · ₹' + h.fee + ' a month';
+      var s2 = document.createElement('span'); s2.textContent = (i === 0 ? 'From the start, ' : 'From ') + fmtDay(h.from);
+      pm.appendChild(s1); pm.appendChild(s2); row.appendChild(pm);
+      if(i > 0 && h.hasAddendum){
+        var ab = document.createElement('button'); ab.type = 'button'; ab.className = 'btn small'; ab.textContent = 'Download';
+        ab.setAttribute('aria-label', 'Download the plan change paper for ' + fmtDay(h.from));
+        ab.addEventListener('click', function(){ customerAddendum(c, h, ab); });
+        row.appendChild(ab);
+      }
+      hist.appendChild(row);
+    });
+    /* plan */
+    var plan = $('custPlan'); clear(plan);
+    var nowPlan = planOn(c, todayYmd());
+    kv(plan, 'Package', nowPlan.pkg); kv(plan, 'Monthly fee', nowPlan.fee ? '₹ ' + nowPlan.fee : ''); kv(plan, 'Starting date', fmtDay(c.start));
+    var comingPlan = (c.planHistory || []).filter(function(h){ return h.from && h.from > todayYmd(); }).pop();
+    if(comingPlan) kv(plan, 'Plan from ' + fmtDay(comingPlan.from), comingPlan.pkg + ', ₹' + comingPlan.fee + ' a month');
+    var nowSv = (nowPlan.services && nowPlan.services.length) ? nowPlan.services : c.services;
+    SERVICES.forEach(function(s, i){ kv(plan, s.name, (nowSv && nowSv[i]) || '—'); });
+    kv(plan, 'Notice period', c.notice ? c.notice + ' days' : '');
+    var d = new Date(j.asOf || Date.now());
+    $('custUpdated').textContent = 'Updated ' + fmtDay(toYmd(d)) + ', ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + '. Tap Refresh to see the latest.';
+  }
+  function customerReceipt(c, p, btn){
+    if(typeof window.html2pdf !== 'function'){ setStatus('The PDF tool did not load. Check your internet and reload the page.', true); return; }
+    var idle = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing…'; setStatus('Making your receipt…');
+    receiptBlob({client:c.client, contact:c.contact, pkg:c.pkg, planHistory:c.planHistory}, p).then(function(blob){
+      return deliver(blob, receiptName(c, p)).then(function(){ setStatus('Downloaded: ' + receiptName(c, p)); });
+    }).catch(function(err){
+      setStatus(err && err.code === 'declined' ? 'Download cancelled.' : 'Could not make the receipt. Reload the page and try again.', !(err && err.code === 'declined'));
+    }).then(function(){ btn.disabled = false; btn.textContent = idle; });
+  }
+  function customerAddendum(c, h, btn){
+    var idle = btn.textContent; btn.disabled = true; btn.textContent = 'Getting it…'; setStatus('Getting the plan change paper…');
+    fetch(scriptUrl('action=myaddendum&token=' + encodeURIComponent(custToken) + '&n=' + h.n)).then(function(r){ return r.json(); }).then(function(j){
+      if(!(j && j.ok && j.pdf)){ setStatus(j && j.error === 'denied' ? 'Your session ended. Please log in again.' : 'This paper is not available yet. Please ask us on WhatsApp.', true); return; }
+      var nm = (c.client || 'client').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'client';
+      var name = 'Plan-change-' + nm + '-' + h.from + '.pdf';
+      return deliver(b64ToBlob(j.pdf, 'application/pdf'), name).then(function(){ setStatus('Downloaded: ' + name); });
+    }).catch(function(err){
+      setStatus(err && err.code === 'declined' ? 'Download cancelled.' : 'Could not get it. Check your internet and try again.', !(err && err.code === 'declined'));
+    }).then(function(){ btn.disabled = false; btn.textContent = idle; });
+  }
+  function customerAgreementDownload(c, btn){
+    var idle = btn.textContent; btn.disabled = true; btn.textContent = 'Getting it…'; setStatus('Getting your agreement…');
+    fetch(scriptUrl('action=myagreement&token=' + encodeURIComponent(custToken))).then(function(r){ return r.json(); }).then(function(j){
+      if(!(j && j.ok && j.pdf)){ setStatus(j && j.error === 'denied' ? 'Your session ended. Please log in again.' : 'Your agreement is not available yet. Please ask us on WhatsApp.', true); return; }
+      var nm = (c.client || 'agreement').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'agreement';
+      return deliver(b64ToBlob(j.pdf, 'application/pdf'), 'Agreement-' + nm + '.pdf').then(function(){ setStatus('Downloaded: Agreement-' + nm + '.pdf'); });
+    }).catch(function(err){
+      setStatus(err && err.code === 'declined' ? 'Download cancelled.' : 'Could not get the agreement. Check your internet and try again.', !(err && err.code === 'declined'));
+    }).then(function(){ btn.disabled = false; btn.textContent = idle; });
+  }
+  $('custLogin').addEventListener('click', custLogin);
+  ['custMobile', 'custCode'].forEach(function(id){ $(id).addEventListener('keydown', function(e){ if(e.key === 'Enter') custLogin(); }); });
+  $('custLoginBack').addEventListener('click', showWelcome);
+  $('custSave').addEventListener('click', custSavePassword);
+  $('custSetBack').addEventListener('click', function(){ showCustLogin(); });
+  ['custNew', 'custNew2'].forEach(function(id){ $(id).addEventListener('keydown', function(e){ if(e.key === 'Enter') custSavePassword(); }); });
+  $('custShowLogin').addEventListener('change', function(){ $('custCode').type = $('custShowLogin').checked ? 'text' : 'password'; });
+  $('custShowNew').addEventListener('change', function(){ var ty = $('custShowNew').checked ? 'text' : 'password'; $('custNew').type = ty; $('custNew2').type = ty; });
+  $('custLogout').addEventListener('click', function(){ custToken = ''; custData = null; showWelcome(); setStatus(''); });
+  $('custRefresh').addEventListener('click', function(){
+    var btn = $('custRefresh'); btn.disabled = true; setStatus('Refreshing…');
+    loadCustomer(custToken, false).then(function(){ if(custToken) setStatus('Up to date.'); }).then(function(){ btn.disabled = false; });
+  });
+
   /* ---------- plan prices (the brochure) ---------- */
   var PLAN_INFO = [
     {name:'Basic',    sub:'Instagram only',      fee:'2,499', lines:['5 Reels','5 Posts','10 Stories'], offer:false},
@@ -24080,10 +24422,11 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     else if(err && err.code === 'unavailable') setStatus('Download is not available in this view. Use the main site.', true);
     else setStatus('Could not save the file here.', true);
   }
-  $('plansBack').addEventListener('click', function(){ showHome(); });
-  $('homePlans').addEventListener('click', showPlans);
+  $('plansBack').addEventListener('click', function(){ if(plansFrom === 'welcome') showWelcome(); else showHome(); });
+  $('homePlans').addEventListener('click', function(){ plansFrom = 'home'; showPlans(); });
 
-  function showHome(){ go('viewHome', ''); updateHome(); }
+  function showWelcome(){ go('viewWelcome', ''); }
+  function showHome(){ go('viewHome', 'Admin'); updateHome(); }
   function showForm(){ go('viewForm', 'SLA Form · Step 1 of 4 · Details'); }
   function showReview(){
     var first = validateDetails();
@@ -24159,7 +24502,13 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   $('payDraft').addEventListener('click', saveDraft);
   $('doneBack').addEventListener('click', showPayStep);
   $('doneNew').addEventListener('click', newAgreement);
-  $('homeBtn').addEventListener('click', showHome);
+  $('homeBtn').addEventListener('click', function(){
+    if(inCustomerArea || (currentView === 'viewPlans' && plansFrom === 'welcome')) showWelcome(); else requireAdmin(showHome);
+  });
+  $('adminBack').addEventListener('click', showWelcome);
+  $('welAdmin').addEventListener('click', function(){ requireAdmin(showHome); });
+  $('welCustomer').addEventListener('click', function(){ showCustLogin(); });
+  $('welPlans').addEventListener('click', function(){ plansFrom = 'welcome'; showPlans(); });
   $('homeForm').addEventListener('click', showForm);
   $('homeClients').addEventListener('click', function(){
     if($('homeClients').getAttribute('aria-disabled') === 'true'){ setStatus($('homeClientsText').textContent, true); return; }
@@ -24508,7 +24857,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
             });
   }
   function verifyCopy(done){
-    var pin = getPin();
+    var pin = clientsPin();
     if(!pin){ if(done) done(null); return; }
     loadClients(pin).then(function(list){
       var c = list.filter(function(x){ return x.id === agreementId(); })[0];
@@ -24576,7 +24925,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     $('sheetQueue').hidden = n === 0;
     $('sheetQueue').textContent = n ? n + ' agreement(s) waiting to be sent. They go out when you are online and tap Save here or download the next file.' : '';
   }
-  var SCRIPT_TEXT = "/**\n * Jatayu SLA log\n * Paste this whole file into: Google Sheet > Extensions > Apps Script.\n * The secret word below is already set for you. Choose your own owner PIN further down.\n * Then deploy it as a Web app (Deploy > New deployment, or Manage deployments > New version).\n *\n * Tabs it keeps for you:\n *   Agreements  one row per agreement, with Active / Expired worked out automatically\n *   Payments    one row per monthly payment recorded from the website\n *   Script log  only appears if something went wrong\n */\n\n// 1) The secret word. The website already knows it; do not change it.\nvar SECRET = '__SECRET__';\n\n// 2) The owner PIN. It protects reading client details and recording payments.\n//    The website asks for it every time Clients is opened. It is NOT written into the website file.\n//    If you reset it from the website (\"Forgot PIN\"), the new PIN is kept safely by Google and this line is no longer used.\nvar ADMIN_PIN = 'CHANGE-THIS-PIN';\n\n// 2b) For \"Forgot PIN\" on the website: your own 10-digit mobile number, and the email that receives the reset code.\nvar OWNER_MOBILE = 'CHANGE-THIS-MOBILE';\nvar OWNER_EMAIL  = 'CHANGE-THIS-EMAIL';\n\n// 3) Tab names. They are created automatically.\nvar SHEET_NAME = 'Agreements';\nvar PAY_NAME = 'Payments';\n\n// 4) Only needed if this script was NOT made from the sheet's Extensions > Apps Script menu.\n//    Paste the sheet's ID here (the long text between /d/ and /edit in the sheet's link).\nvar SHEET_ID = '';\n\nvar HEAD = [\n  'Plan status',                       // A  formula: Active / Expired / Upcoming / Payment pending / No start date\n  'Record created on',                 // B  date and time the record was first made (never changes)\n  'Client / business',                 // C\n  'Business type',                     // D\n  'Contact number',                    // E\n  'Package',                           // F\n  'Monthly fee (₹)',                   // G\n  'Plan activation date',              // H  the starting date typed in the form\n  'Months paid',                       // I  formula: whole months from activation to the paid-till date\n  'Paid till (last active day)',       // J  formula: end of the latest paid period (blank until a payment is recorded)\n  'Last payment date',                 // K  formula: the latest payment date (blank until a payment is recorded)\n  'Next payment due',                  // L  formula: the day after \"Paid till\" (the activation date until the first payment)\n  'Posts',                             // M\n  'Reels',                             // N\n  'Stories',                           // O\n  'Photo shoot',                       // P\n  'Page handling',                     // Q\n  'Customer support',                  // R\n  'Add-ons / other',                   // S\n  'Notice (days)',                     // T\n  'Customer support reply time',       // U\n  'Client signatory',                  // V\n  'Authorised signatory',              // W\n  'Last output',                       // X  PDF / Word / Print\n  'Last updated',                      // Y  date and time of the latest download or print\n  'Agreement ID',                      // Z  used to update the same row instead of adding a duplicate\n  'Agreement file (saved once)',       // AA the confirmed agreement PDF is kept in the \"Agreement files\" tab; this says when. Written once, never replaced\n  'Agreement file rows (do not edit)'  // AB where that PDF sits in the \"Agreement files\" tab\n];\nvar PAY_HEAD = ['Payment date', 'Client / business', 'Amount (₹)', 'Period from', 'Period to', 'Note', 'Agreement ID', 'Receipt no.', 'Recorded on'];\n// Payments columns: A date, B client, C amount, D period from, E period to, F note, G agreement id, H receipt no, I recorded on\n\n// column numbers on the Agreements tab\nvar C = { STATUS: 1, CREATED: 2, CLIENT: 3, BIZ: 4, CONTACT: 5, PKG: 6, FEE: 7, START: 8, MONTHS: 9, TILL: 10,\n          LASTPAY: 11, NEXT: 12, SVC: 13, NOTICE: 20, HOURS: 21, SIGNC: 22, SIGNP: 23, OUT: 24, UPD: 25, ID: 26, FILE: 27, FROWS: 28 };\nvar FILES_TAB = 'Agreement files';\nvar CHUNK = 45000;                       // a cell holds at most 50,000 characters\n\n/* ------------------------------------------------------------------ web app entry points */\n\nfunction doGet(e) {\n  var p = (e && e.parameter) ? e.parameter : {};\n\n  // The website asks for the client list (owner only, needs the PIN)\n  if (p.action === 'clients') {\n    var chk = checkPin(p.pin);\n    if (!chk.ok) return json({ ok: false, error: chk.error });\n    try { return json({ ok: true, clients: listClients() }); }\n    catch (err) { return json({ ok: false, error: String(err) }); }\n  }\n\n  // Who may unlock: does the owner need an authenticator code yet?\n  if (p.action === 'authinfo') return json({ ok: true, totp: totpEnabled() });\n  // PIN (+ authenticator code) in, a session token out\n  if (p.action === 'login') return json(login(p.pin, p.code));\n  // Switching the authenticator on (needs a signed-in session): get the key, then confirm with the first code\n  if (p.action === 'totpstart') return json(totpStart(p.pin));\n  if (p.action === 'totpconfirm') return json(totpConfirm(p.pin, p.code));\n\n  // The website checks the owner PIN before it lets you change the services of an agreement\n  if (p.action === 'checkpin') {\n    var cp = checkPin(p.pin);\n    return json(cp.ok ? { ok: true } : { ok: false, error: cp.error });\n  }\n\n  // Forgot PIN, step 1: the owner's mobile number is checked, then a 6-digit code is emailed to the owner\n  if (p.action === 'forgot') return json(forgotPin(p.mobile));\n  // Forgot PIN, step 2: the code and a new PIN\n  if (p.action === 'resetpin') return json(resetPin(p.mobile, p.code, p.newpin));\n\n  // The website asks for one saved agreement (owner only, needs the PIN)\n  if (p.action === 'agreement') {\n    var chk2 = checkPin(p.pin);\n    if (!chk2.ok) return json({ ok: false, error: chk2.error });\n    try {\n      var pdf = readAgreementFile(String(p.id || ''));\n      return pdf ? json({ ok: true, pdf: pdf }) : json({ ok: false, error: 'not found' });\n    } catch (err) { return json({ ok: false, error: String(err) }); }\n  }\n\n  // Quick self-test from a browser:  <web app URL>?test=<your owner PIN>\n  if (p.test && checkPin(p.test).ok) {\n    try {\n      return reply(saveAgreement({\n        secret: SECRET, id: 'test-' + Date.now(), output: 'Test', client: 'TEST - you can delete this row',\n        start: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), services: []\n      }));\n    } catch (err) {\n      return reply('error: ' + err);\n    }\n  }\n  return ContentService.createTextOutput('Jatayu SLA log is running.');\n}\n\n// Run this ONCE from the editor (pick \"testRun\" in the top bar, press Run).\n// It asks for permission the first time, then adds a TEST row to your sheet.\nfunction testRun() {\n  Logger.log(saveAgreement({\n    secret: SECRET, id: 'test-' + Date.now(), output: 'Test', client: 'TEST - you can delete this row',\n    start: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), services: []\n  }));\n}\n\nfunction doPost(e) {\n  try {\n    if (!e || !e.postData || !e.postData.contents) { note('doPost was called with no data'); return reply('no data'); }\n    var d = JSON.parse(e.postData.contents);\n    var result = (d && d.action === 'payment') ? savePayment(d)\n               : (d && d.action === 'agreementFile') ? saveAgreementFileWithRow(d)\n               : saveAgreement(d);\n    console.log('RESULT: ' + result);\n    return reply(result);\n  } catch (err) {\n    console.log('ERROR: ' + err);\n    note('ERROR: ' + err);\n    return reply('error: ' + err);\n  }\n}\n\n/* ------------------------------------------------------------------ one agreement */\n\nfunction saveAgreement(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    if (!allowed(d)) return 'denied';\n    if (!d.id) { console.log('NO ID in the request'); note('NO ID in the request'); return 'no id'; }\n\n    getPaySheet();                       // the formulas below look at the Payments tab, so it must exist\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    var isNew = !r;\n    if (isNew) r = Math.max(sh.getLastRow(), 1) + 1;\n\n    var services = (d.services || []);\n    while (services.length < 7) services.push('');\n    var now = new Date();\n    var idL = letter(C.ID);\n\n    // text stays text (set the format BEFORE writing)\n    sh.getRange(r, C.CONTACT).setNumberFormat('@');\n    sh.getRange(r, C.NOTICE, 1, 2).setNumberFormat('@');\n\n    // created on: written once, never changed after\n    if (isNew) sh.getRange(r, C.CREATED).setValue(now).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n\n    // client, business type, contact, package, fee, plan activation date\n    sh.getRange(r, C.CLIENT, 1, 6).setValues([[\n      d.client || '', d.bizType || '', text(d.contact), d.pkg || '', d.fee || '', parseDate(d.start)\n    ]]);\n    sh.getRange(r, C.START).setNumberFormat('dd mmm yyyy');\n\n    // services, terms, signatories, output, last updated, id\n    sh.getRange(r, C.SVC, 1, 14).setValues([[\n      services[0], services[1], services[2], services[3], services[4], services[5], services[6],\n      text(d.notice), text(d.hours), d.signClient || '', d.signProvider || '', d.output || '', now, String(d.id)\n    ]]);\n    sh.getRange(r, C.UPD).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n\n    // formulas\n    var H = letter(C.START) + r, I = letter(C.MONTHS) + r, J = letter(C.TILL) + r;\n    var idCell = idL + r;\n    var cnt = 'COUNTIF(' + PAY_NAME + '!$G$2:$G,' + idCell + ')';\n    // Paid till: end of the latest paid period. Blank until a first payment is recorded.\n    sh.getRange(r, C.TILL).setFormula(\n      '=IF(' + H + '=\"\",\"\",IF(' + cnt + '=0,\"\",MAXIFS(' + PAY_NAME + '!$E$2:$E,' + PAY_NAME + '!$G$2:$G,' + idCell + ')))'\n    ).setNumberFormat('dd mmm yyyy');\n    // whole months covered, worked out in days so that month-end start dates (31st, 30th) do not lose a month\n    sh.getRange(r, C.MONTHS).setFormula('=IF(' + H + '=\"\",\"\",IF(' + J + '=\"\",0,ROUND((' + J + '+1-' + H + ')/30.4375,0)))');\n    sh.getRange(r, C.LASTPAY).setFormula(\n      '=IF(' + H + '=\"\",\"\",IF(' + cnt + '=0,\"\",MAXIFS(' + PAY_NAME + '!$A$2:$A,' + PAY_NAME + '!$G$2:$G,' + idCell + ')))'\n    ).setNumberFormat('dd mmm yyyy');\n    // Next payment due: the day after Paid till, or the activation date while nothing is paid yet\n    sh.getRange(r, C.NEXT).setFormula('=IF(' + H + '=\"\",\"\",IF(' + J + '=\"\",' + H + ',' + J + '+1))').setNumberFormat('dd mmm yyyy');\n    sh.getRange(r, C.STATUS).setFormula(\n      '=IF(' + H + '=\"\",\"No start date\",IF(TODAY()<' + H + ',\"Upcoming\",IF(' + J + '=\"\",\"Payment pending\",IF(TODAY()<=' + J + ',\"Active\",\"Expired\"))))'\n    );\n\n    // the payment received together with the agreement becomes the first row in Payments\n    if (d.firstPayment) saveFirstPayment(d, sh.getRange(r, C.CLIENT).getValue());\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\n/* ------------------------------------------------------------------ one payment */\n\nfunction savePayment(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    var chk = checkPin(d.pin);\n    if (!chk.ok) return chk.error;\n\n    var when = parseDate(d.date), from = parseDate(d.from), to = parseDate(d.to);\n    if (!d.id || !when || !from || !to) { note('PAYMENT without an id, payment date or period'); return 'bad payment'; }\n    if (to < from || (to - from) / 86400000 > 400) { note('PAYMENT with an impossible period: ' + d.from + ' to ' + d.to); return 'bad period'; }\n    var limit = new Date(); limit.setDate(limit.getDate() + 1); limit.setHours(23, 59, 59, 0);\n    if (when > limit) { note('PAYMENT dated in the future: ' + d.date); return 'future date'; }\n\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    if (!r) { note('PAYMENT for an unknown agreement: ' + d.id); return 'unknown agreement'; }\n    var client = sh.getRange(r, C.CLIENT).getValue();\n\n    var pay = getPaySheet();\n    var last = pay.getLastRow();\n    var tz = Session.getScriptTimeZone();\n    var fromStamp = Utilities.formatDate(from, tz, 'yyyy-MM-dd'), toStamp = Utilities.formatDate(to, tz, 'yyyy-MM-dd');\n    var maxNo = 0;\n    if (last >= 2) {\n      var rows = pay.getRange(2, 1, last - 1, 8).getValues();\n      for (var i = 0; i < rows.length; i++) {\n        var m = /^JDS-(\\d+)$/.exec(String(rows[i][7] || ''));\n        if (m && Number(m[1]) > maxNo) maxNo = Number(m[1]);\n        if (cleanReceipt(d.receipt) && String(rows[i][7]) === cleanReceipt(d.receipt)) return 'duplicate';\n        var same = String(rows[i][6]) === String(d.id) &&\n                   rows[i][3] instanceof Date && rows[i][4] instanceof Date &&\n                   Utilities.formatDate(rows[i][3], tz, 'yyyy-MM-dd') === fromStamp &&\n                   Utilities.formatDate(rows[i][4], tz, 'yyyy-MM-dd') === toStamp &&\n                   String(rows[i][2]) === text(d.amount);\n        if (same) return 'duplicate';   // the same payment sent twice is ignored\n      }\n    }\n    var receipt = cleanReceipt(d.receipt) || ('JDS-' + ('0000' + (maxNo + 1)).slice(-4));\n    var nr = last + 1;\n    pay.getRange(nr, 3).setNumberFormat('@');\n    pay.getRange(nr, 1, 1, 9).setValues([[when, client, text(d.amount), from, to, d.note || '', String(d.id), receipt, new Date()]]);\n    pay.getRange(nr, 1).setNumberFormat('dd mmm yyyy');\n    pay.getRange(nr, 4, 1, 2).setNumberFormat('dd mmm yyyy');\n    pay.getRange(nr, 9).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\nfunction cleanReceipt(v) {\n  var r = String(v || '');\n  return /^[A-Za-z0-9-]{4,40}$/.test(r) ? r : '';\n}\n\n// The payment that arrives with a new agreement. Sending the same agreement again updates it, never doubles it.\nfunction saveFirstPayment(d, client) {\n  var f = d.firstPayment;\n  var receipt = cleanReceipt(f && f.receipt);\n  if (!f || !receipt) return;\n  var when = parseDate(f.date), from = parseDate(f.from), to = parseDate(f.to);\n  if (!when || !from || !to || to < from) { note('FIRST PAYMENT with bad dates: ' + f.date + ' / ' + f.from + ' / ' + f.to); return; }\n\n  var pay = getPaySheet();\n  var last = pay.getLastRow();\n  var rowNo = 0;\n  if (last >= 2) {\n    var rows = pay.getRange(2, 1, last - 1, 8).getValues();\n    for (var i = 0; i < rows.length; i++) {\n      if (String(rows[i][7]) === receipt && String(rows[i][6]) === String(d.id)) { rowNo = i + 2; break; }\n    }\n  }\n  if (!rowNo) rowNo = last + 1;\n  pay.getRange(rowNo, 3).setNumberFormat('@');\n  pay.getRange(rowNo, 1, 1, 9).setValues([[when, client, text(f.amount), from, to, f.note || '', String(d.id), receipt, new Date()]]);\n  pay.getRange(rowNo, 1).setNumberFormat('dd mmm yyyy');\n  pay.getRange(rowNo, 4, 1, 2).setNumberFormat('dd mmm yyyy');\n  pay.getRange(rowNo, 9).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n}\n\n/* ------------------------------------------------------------------ the confirmed agreement, saved once */\n\nfunction getFilesSheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(FILES_TAB);\n  if (!sh) {\n    sh = ss.insertSheet(FILES_TAB);\n    sh.getRange(1, 1, 1, 4).setValues([['Agreement ID', 'Part', 'Of', 'PDF data (text). Do not edit.']]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n  }\n  return sh;\n}\n\n// The request carries the agreement row too, so the order in which things arrive does not matter.\nfunction saveAgreementFileWithRow(d) {\n  if (d && d.agreement) {\n    var first = saveAgreement(d.agreement);\n    if (first === 'denied') return 'denied';\n  }\n  return saveAgreementFile(d);\n}\n\n// Keeps the confirmed agreement PDF inside this spreadsheet, once per client. A second try never replaces it.\nfunction saveAgreementFile(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(25000);\n    if (!allowed(d)) return 'denied';\n    if (!d.id) return 'no id';\n    var b64 = String(d.pdf || '');\n    if (b64.indexOf('JVBER') !== 0 || b64.length > 4000000) { note('AGREEMENT FILE was not a PDF or was too large (' + b64.length + ' characters)'); return 'bad file'; }\n\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    if (!r) { note('AGREEMENT FILE for an unknown agreement: ' + d.id); return 'unknown agreement'; }\n    var status = sh.getRange(r, C.FILE);\n    if (String(status.getValue() || '') !== '') return 'exists';     // single time: the first copy stays\n\n    var parts = [];\n    for (var i = 0; i < b64.length; i += CHUNK) parts.push(b64.substr(i, CHUNK));\n    var rows = [];\n    for (var j = 0; j < parts.length; j++) rows.push([String(d.id), j + 1, parts.length, parts[j]]);\n\n    var fs = getFilesSheet();\n    var start = fs.getLastRow() + 1;\n    fs.getRange(start, 4, rows.length, 1).setNumberFormat('@');       // keep the text exactly as it is\n    fs.getRange(start, 1, rows.length, 4).setValues(rows);\n\n    var kb = Math.round(b64.length * 0.75 / 1024);\n    var when = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd MMM yyyy, hh:mm a');\n    sh.getRange(r, C.FROWS).setValue(start + '-' + (start + rows.length - 1));\n    status.setValue('Saved ' + when + ' (' + kb + ' KB)');           // written last: it marks the copy as complete\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\n// Gives back the saved PDF as text (base64), or '' if there is none.\nfunction readAgreementFile(id) {\n  if (!id) return '';\n  var sh = getSheet();\n  var r = findRow(sh, id);\n  if (!r) return '';\n  var m = /^(\\d+)-(\\d+)$/.exec(String(sh.getRange(r, C.FROWS).getValue() || ''));\n  if (!m) return '';\n  var first = Number(m[1]), count = Number(m[2]) - first + 1;\n  var vals = getFilesSheet().getRange(first, 1, count, 4).getValues();\n  var parts = [];\n  for (var i = 0; i < vals.length; i++) {\n    if (String(vals[i][0]) !== String(id)) return '';\n    parts[Number(vals[i][1]) - 1] = String(vals[i][3]);\n  }\n  for (var k = 0; k < parts.length; k++) if (parts[k] === undefined) return '';\n  return parts.join('');\n}\n\n/* ------------------------------------------------------------------ client list for the website */\n\nfunction listClients() {\n  var sh = getSheet();\n  var last = sh.getLastRow();\n  var out = [];\n  if (last < 2) return out;\n  var pays = readPayments();\n  var vals = sh.getRange(2, 1, last - 1, HEAD.length).getValues();\n  for (var i = 0; i < vals.length; i++) {\n    var v = vals[i];\n    var id = String(v[C.ID - 1] || '');\n    if (!id || id.indexOf('test-') === 0) continue;\n    var services = [];\n    for (var k = 0; k < 7; k++) services.push(String(v[C.SVC - 1 + k] || ''));\n    out.push({\n      id: id,\n      client: String(v[C.CLIENT - 1] || ''),\n      biz: String(v[C.BIZ - 1] || ''),\n      contact: String(v[C.CONTACT - 1] || ''),\n      pkg: String(v[C.PKG - 1] || ''),\n      fee: String(v[C.FEE - 1] || ''),\n      start: ymd(v[C.START - 1]),\n      months: v[C.MONTHS - 1] === '' ? '' : Number(v[C.MONTHS - 1]),\n      till: ymd(v[C.TILL - 1]),\n      lastPay: ymd(v[C.LASTPAY - 1]),\n      next: ymd(v[C.NEXT - 1]),\n      status: String(v[C.STATUS - 1] || ''),\n      services: services,\n      notice: String(v[C.NOTICE - 1] || ''),\n      hours: String(v[C.HOURS - 1] || ''),\n      signClient: String(v[C.SIGNC - 1] || ''),\n      signProvider: String(v[C.SIGNP - 1] || ''),\n      output: String(v[C.OUT - 1] || ''),\n      created: stamp(v[C.CREATED - 1]),\n      updated: stamp(v[C.UPD - 1]),\n      agreement: String(v[C.FILE - 1] || ''),\n      payments: pays[id] || []\n    });\n  }\n  return out;\n}\n\n// every recorded payment, grouped by agreement id, newest first\nfunction readPayments() {\n  var sh = getPaySheet();\n  var last = sh.getLastRow();\n  var map = {};\n  if (last < 2) return map;\n  var rows = sh.getRange(2, 1, last - 1, 8).getValues();\n  for (var i = 0; i < rows.length; i++) {\n    var id = String(rows[i][6] || '');\n    if (!id) continue;\n    (map[id] = map[id] || []).push({\n      date: ymd(rows[i][0]), amount: String(rows[i][2] || ''),\n      from: ymd(rows[i][3]), to: ymd(rows[i][4]),\n      note: String(rows[i][5] || ''), receipt: String(rows[i][7] || '')\n    });\n  }\n  Object.keys(map).forEach(function (k) {\n    map[k].sort(function (a, b) { return a.date === b.date ? (a.receipt < b.receipt ? 1 : -1) : (a.date < b.date ? 1 : -1); });\n  });\n  return map;\n}\n\n/* ------------------------------------------------------------------ helpers */\n\n// Checks the owner PIN. After 8 wrong tries it refuses everything for 15 minutes.\n/* ------------------------------------------------------------------ forgot PIN */\n\nfunction last10(v) { return String(v || '').replace(/\\D/g, '').slice(-10); }\nfunction maskEmail(e) { var i = String(e).indexOf('@'); return i < 3 ? String(e) : String(e).slice(0, 2) + '***' + String(e).slice(i); }\n\n// A code goes only to the owner's own email, never to whoever typed the number, so a number found on the poster is not enough.\nfunction forgotPin(mobile) {\n  var cache = CacheService.getScriptCache();\n  var n = Number(cache.get('forgotCount') || 0);\n  if (n >= 3) return { ok: false, error: 'limit' };           // 3 requests an hour, right or wrong\n  cache.put('forgotCount', String(n + 1), 3600);\n  if (last10(OWNER_MOBILE).length !== 10 || last10(mobile) !== last10(OWNER_MOBILE)) {\n    note('PIN reset was asked with a mobile number that does not match');\n    return { ok: false, error: 'mobile' };\n  }\n  var code = String(parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 900000 + 100000);\n  cache.put('resetCode', code, 900);                           // valid for 15 minutes\n  cache.remove('resetTries');\n  try {\n    MailApp.sendEmail(OWNER_EMAIL, 'Jatayu SLA: your PIN reset code',\n      'Your PIN reset code is ' + code + '.\\n\\nIt works for 15 minutes. If you did not ask for it, ignore this email; your PIN has not changed.');\n  } catch (err) {\n    note('PIN reset email could not be sent: ' + err);\n    return { ok: false, error: 'mail' };\n  }\n  return { ok: true, to: maskEmail(OWNER_EMAIL) };\n}\n\nfunction resetPin(mobile, code, newPin) {\n  var cache = CacheService.getScriptCache();\n  var tries = Number(cache.get('resetTries') || 0);\n  if (tries >= 5) return { ok: false, error: 'limit' };\n  cache.put('resetTries', String(tries + 1), 900);\n  if (last10(OWNER_MOBILE).length !== 10 || last10(mobile) !== last10(OWNER_MOBILE)) return { ok: false, error: 'mobile' };\n  var saved = cache.get('resetCode');\n  if (!saved) return { ok: false, error: 'expired' };\n  if (String(code || '').trim() !== saved) return { ok: false, error: 'code' };\n  if (!/^[A-Za-z0-9@#$%!._-]{4,20}$/.test(String(newPin || ''))) return { ok: false, error: 'badpin' };\n  PropertiesService.getScriptProperties().setProperty('ADMIN_PIN', String(newPin));\n  PropertiesService.getScriptProperties().deleteProperty('TOTP_SECRET');   // lost phone? this is the way back: set it up again at the next unlock\n  PropertiesService.getScriptProperties().deleteProperty('TOTP_PENDING');\n  cache.remove('resetCode'); cache.remove('resetTries'); cache.remove('pinfails');\n  note('The PIN was changed with a reset code');\n  return { ok: true };\n}\n\n// Run this ONCE from the editor (pick \"authorizeMail\", press Run, allow it). It lets the script email you the reset code.\nfunction authorizeMail() {\n  MailApp.sendEmail(OWNER_EMAIL, 'Jatayu SLA: email permission works', 'This only checks that the script may send you an email. Nothing else was changed.');\n  Logger.log('Sent a test email to ' + OWNER_EMAIL);\n}\n\nfunction currentPin() {\n  var saved = PropertiesService.getScriptProperties().getProperty('ADMIN_PIN');\n  return saved ? saved : ADMIN_PIN;\n}\n\n/* ------------------------------------------------------------------ owner access: PIN + authenticator code */\n\nvar SESSION_SECONDS = 7200;     // after unlocking, the website may use the data for 2 hours\n\nfunction totpEnabled() { return !!PropertiesService.getScriptProperties().getProperty('TOTP_SECRET'); }\n\n// Every protected request carries either a session token (from login) or, while the authenticator is not switched on yet, the PIN.\nfunction checkPin(pin) {\n  var cache = CacheService.getScriptCache();\n  var fails = Number(cache.get('pinfails') || 0);\n  if (fails >= 8) return { ok: false, error: 'locked' };\n  var x = String(pin || '');\n  if (/^[0-9a-f]{32}$/.test(x)) {                       // a session token; an expired one is not a wrong guess\n    return cache.get('tok_' + x) ? { ok: true } : { ok: false, error: 'denied' };\n  }\n  if (!totpEnabled() && x === currentPin()) {\n    if (fails) cache.remove('pinfails');\n    return { ok: true };\n  }\n  cache.put('pinfails', String(fails + 1), 900);\n  note('Wrong PIN attempt ' + (fails + 1) + ' of 8');\n  return { ok: false, error: 'denied' };\n}\n\n// PIN (and the 6-digit authenticator code once it is switched on) in, a session token out.\nfunction login(pin, code) {\n  var cache = CacheService.getScriptCache();\n  var fails = Number(cache.get('pinfails') || 0);\n  if (fails >= 8) return { ok: false, error: 'locked' };\n  if (String(pin || '') !== currentPin()) {\n    cache.put('pinfails', String(fails + 1), 900);\n    note('Wrong PIN attempt ' + (fails + 1) + ' of 8');\n    return { ok: false, error: 'denied' };\n  }\n  var on = totpEnabled();\n  if (on) {\n    if (!String(code || '').trim()) return { ok: false, error: 'code' };          // the PIN was right; the code is still needed\n    if (!verifyTotp(code, 'TOTP_SECRET')) {\n      cache.put('pinfails', String(fails + 1), 900);\n      note('Wrong authenticator code, attempt ' + (fails + 1) + ' of 8');\n      return { ok: false, error: 'code' };\n    }\n  }\n  cache.remove('pinfails');\n  var token = Utilities.getUuid().replace(/-/g, '');\n  cache.put('tok_' + token, '1', SESSION_SECONDS);\n  return { ok: true, token: token, totp: on };\n}\n\n/* ------------------------------------------------------------------ authenticator codes (TOTP, RFC 6238) */\n\nvar B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';\n\nfunction base32Encode(bytes) {\n  var bits = '', out = '';\n  for (var i = 0; i < bytes.length; i++) bits += ('00000000' + (bytes[i] & 255).toString(2)).slice(-8);\n  for (var j = 0; j + 5 <= bits.length; j += 5) out += B32.charAt(parseInt(bits.substr(j, 5), 2));\n  return out;\n}\n\nfunction base32Decode(str) {\n  var bits = '', bytes = [];\n  str = String(str).replace(/=+$/, '').toUpperCase();\n  for (var i = 0; i < str.length; i++) {\n    var v = B32.indexOf(str.charAt(i));\n    if (v < 0) continue;\n    bits += ('00000' + v.toString(2)).slice(-5);\n  }\n  for (var j = 0; j + 8 <= bits.length; j += 8) bytes.push(parseInt(bits.substr(j, 8), 2));\n  return bytes;\n}\n\nfunction totpAt(secretB32, step) {\n  var msg = [];\n  for (var i = 7; i >= 0; i--) { msg[i] = step & 255; step = Math.floor(step / 256); }\n  var sig = Utilities.computeHmacSignature(Utilities.MacAlgorithm.HMAC_SHA_1, msg, base32Decode(secretB32));\n  var off = sig[19] & 15;\n  var bin = ((sig[off] & 127) * 16777216) + ((sig[off + 1] & 255) << 16) + ((sig[off + 2] & 255) << 8) + (sig[off + 3] & 255);\n  return ('000000' + (bin % 1000000)).slice(-6);\n}\n\n// A code is good for the step it belongs to, one step either side (phone clocks differ a little), and only once.\nfunction verifyTotp(code, propName) {\n  var secret = PropertiesService.getScriptProperties().getProperty(propName);\n  var c = String(code || '').replace(/\\s/g, '');\n  if (!secret || !/^\\d{6}$/.test(c)) return false;\n  var cache = CacheService.getScriptCache();\n  var now = Math.floor(new Date().getTime() / 30000);\n  for (var d = -1; d <= 1; d++) {\n    if (totpAt(secret, now + d) === c) {\n      if (cache.get('used_' + (now + d))) return false;\n      cache.put('used_' + (now + d), '1', 180);\n      return true;\n    }\n  }\n  return false;\n}\n\nfunction newTotpSecret() {\n  var hex = '';\n  for (var k = 0; k < 2; k++) {                        // random bits from two UUIDs, leaving out the fixed version and variant digits\n    var u = Utilities.getUuid().replace(/-/g, '');\n    hex += u.slice(0, 12) + u.slice(13, 16) + u.slice(17);\n  }\n  var bytes = [];\n  for (var i = 0; i < 40; i += 2) bytes.push(parseInt(hex.substr(i, 2), 16));\n  return base32Encode(bytes);\n}\n\nfunction totpStart(token) {\n  var chk = checkPin(token);\n  if (!chk.ok) return { ok: false, error: chk.error };\n  if (totpEnabled()) return { ok: false, error: 'already' };\n  var secret = newTotpSecret();\n  PropertiesService.getScriptProperties().setProperty('TOTP_PENDING', secret);\n  return { ok: true, secret: secret, uri: 'otpauth://totp/Jatayu%20SLA:owner?secret=' + secret + '&issuer=Jatayu%20SLA&algorithm=SHA1&digits=6&period=30' };\n}\n\nfunction totpConfirm(token, code) {\n  var chk = checkPin(token);\n  if (!chk.ok) return { ok: false, error: chk.error };\n  var props = PropertiesService.getScriptProperties();\n  if (!props.getProperty('TOTP_PENDING')) return { ok: false, error: 'start' };\n  if (!verifyTotp(code, 'TOTP_PENDING')) return { ok: false, error: 'code' };\n  props.setProperty('TOTP_SECRET', props.getProperty('TOTP_PENDING'));\n  props.deleteProperty('TOTP_PENDING');\n  note('The authenticator code was switched on');\n  return { ok: true };\n}\n\nfunction allowed(d) {\n  if (d && d.secret === SECRET) return true;\n  // Shows up in Executions > (click the run) > log. Lengths only, never the words themselves.\n  var msg = 'DENIED: the website sent a secret word of length ' + (d && d.secret ? String(d.secret).length : 0) +\n            ' but this script expects length ' + SECRET.length + '. They must be exactly the same.';\n  console.log(msg); note(msg);\n  return false;\n}\n\nfunction findRow(sh, id) {\n  var last = sh.getLastRow();\n  if (last < 2) return 0;\n  var ids = sh.getRange(2, C.ID, last - 1, 1).getValues();\n  for (var i = 0; i < ids.length; i++) {\n    if (String(ids[i][0]) === String(id)) return i + 2;\n  }\n  return 0;\n}\n\nfunction getSpreadsheet() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (ss) return ss;\n  if (SHEET_ID) return SpreadsheetApp.openById(SHEET_ID);\n  throw new Error('This script is not attached to a sheet. Open the sheet, choose Extensions > Apps Script, and paste the code there.');\n}\n\nfunction getSheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(SHEET_NAME);\n  if (!sh) sh = ss.insertSheet(SHEET_NAME);\n  if (sh.getLastRow() > 0 && sh.getLastColumn() < HEAD.length) {\n    var have = sh.getLastColumn();\n    sh.getRange(1, have + 1, 1, HEAD.length - have).setValues([HEAD.slice(have)]).setFontWeight('bold').setBackground('#eaf2dc');\n  }\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n    sh.setFrozenColumns(3);\n    sh.setColumnWidth(1, 120);\n    sh.setColumnWidth(2, 150);\n    sh.setColumnWidth(3, 190);\n    var status = sh.getRange('A2:A1000');\n    var rules = [\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Active').setBackground('#c8f0c0').setFontColor('#0b4d1b').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Expired').setBackground('#f9bebe').setFontColor('#7a1010').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Upcoming').setBackground('#f9dca4').setFontColor('#5b4300').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Payment pending').setBackground('#f7d9ca').setFontColor('#7a3300').setRanges([status]).build()\n    ];\n    sh.setConditionalFormatRules(rules);\n  }\n  return sh;\n}\n\nfunction getPaySheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(PAY_NAME);\n  if (!sh) sh = ss.insertSheet(PAY_NAME);\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, PAY_HEAD.length).setValues([PAY_HEAD]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n    sh.setColumnWidth(2, 190);\n    sh.setColumnWidth(4, 220);\n  }\n  return sh;\n}\n\n// Writes a problem into a tab called \"Script log\" so you can read it right in the sheet.\nfunction note(msg) {\n  try {\n    var ss = getSpreadsheet();\n    var sh = ss.getSheetByName('Script log') || ss.insertSheet('Script log');\n    if (sh.getLastRow() === 0) sh.appendRow(['When', 'What happened']);\n    sh.appendRow([new Date(), String(msg)]);\n  } catch (x) {}\n}\n\nfunction parseDate(s) {\n  var m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(s || ''));\n  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : '';\n}\n\nfunction ymd(v) {\n  return (v instanceof Date) ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd') : '';\n}\n\nfunction stamp(v) {\n  return (v instanceof Date) ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') : '';\n}\n\n// A, B, ... Z for a column number\nfunction letter(n) { return String.fromCharCode(64 + n); }\n\n// keeps numbers like 0987... as text so Sheets does not drop leading zeros\nfunction text(v) { return v === undefined || v === null ? '' : String(v); }\n\nfunction reply(msg) { return ContentService.createTextOutput(msg); }\n\nfunction json(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\n";
+  var SCRIPT_TEXT = "/**\n * Jatayu SLA log\n * Paste this whole file into: Google Sheet > Extensions > Apps Script.\n * The secret word below is already set for you. Choose your own owner PIN further down.\n * Then deploy it as a Web app (Deploy > New deployment, or Manage deployments > New version).\n *\n * Tabs it keeps for you:\n *   Agreements  one row per agreement, with Active / Expired worked out automatically\n *   Payments    one row per monthly payment recorded from the website\n *   Script log  only appears if something went wrong\n */\n\n// 1) The secret word. The website already knows it; do not change it.\nvar SECRET = '__SECRET__';\n\n// 2) The owner PIN. It protects reading client details and recording payments.\n//    The website asks for it every time Clients is opened. It is NOT written into the website file.\n//    If you reset it from the website (\"Forgot PIN\"), the new PIN is kept safely by Google and this line is no longer used.\nvar ADMIN_PIN = 'CHANGE-THIS-PIN';\n\n// 2b) For \"Forgot PIN\" on the website: your own 10-digit mobile number, and the email that receives the reset code.\nvar OWNER_MOBILE = 'CHANGE-THIS-MOBILE';\nvar OWNER_EMAIL  = 'CHANGE-THIS-EMAIL';\n\n// 3) Tab names. They are created automatically.\nvar SHEET_NAME = 'Agreements';\nvar PAY_NAME = 'Payments';\n\n// 4) Only needed if this script was NOT made from the sheet's Extensions > Apps Script menu.\n//    Paste the sheet's ID here (the long text between /d/ and /edit in the sheet's link).\nvar SHEET_ID = '';\n\nvar HEAD = [\n  'Plan status',                       // A  formula: Active / Expired / Upcoming / Payment pending / No start date\n  'Record created on',                 // B  date and time the record was first made (never changes)\n  'Client / business',                 // C\n  'Business type',                     // D\n  'Contact number',                    // E\n  'Package',                           // F\n  'Monthly fee (₹)',                   // G\n  'Plan activation date',              // H  the starting date typed in the form\n  'Months paid',                       // I  formula: whole months from activation to the paid-till date\n  'Paid till (last active day)',       // J  formula: end of the latest paid period (blank until a payment is recorded)\n  'Last payment date',                 // K  formula: the latest payment date (blank until a payment is recorded)\n  'Next payment due',                  // L  formula: the day after \"Paid till\" (the activation date until the first payment)\n  'Posts',                             // M\n  'Reels',                             // N\n  'Stories',                           // O\n  'Photo shoot',                       // P\n  'Page handling',                     // Q\n  'Customer support',                  // R\n  'Add-ons / other',                   // S\n  'Notice (days)',                     // T\n  'Customer support reply time',       // U\n  'Client signatory',                  // V\n  'Authorised signatory',              // W\n  'Last output',                       // X  PDF / Word / Print\n  'Last updated',                      // Y  date and time of the latest download or print\n  'Agreement ID',                      // Z  used to update the same row instead of adding a duplicate\n  'Agreement file (saved once)',       // AA the confirmed agreement PDF is kept in the \"Agreement files\" tab; this says when. Written once, never replaced\n  'Agreement file rows (do not edit)', // AB where that PDF sits in the \"Agreement files\" tab\n  'Customer access code',              // AC first-time code. It is cleared once the customer has set their own password\n  'Customer password (scrambled)'      // AD the customer's own password, kept only in scrambled form (hash). Never shown anywhere\n];\nvar PAY_HEAD = ['Payment date', 'Client / business', 'Amount (₹)', 'Period from', 'Period to', 'Note', 'Agreement ID', 'Receipt no.', 'Recorded on'];\n// Payments columns: A date, B client, C amount, D period from, E period to, F note, G agreement id, H receipt no, I recorded on\n\n// column numbers on the Agreements tab\nvar C = { STATUS: 1, CREATED: 2, CLIENT: 3, BIZ: 4, CONTACT: 5, PKG: 6, FEE: 7, START: 8, MONTHS: 9, TILL: 10,\n          LASTPAY: 11, NEXT: 12, SVC: 13, NOTICE: 20, HOURS: 21, SIGNC: 22, SIGNP: 23, OUT: 24, UPD: 25, ID: 26, FILE: 27, FROWS: 28, CCODE: 29, CPASS: 30 };\nvar FILES_TAB = 'Agreement files';\nvar CHUNK = 45000;                       // a cell holds at most 50,000 characters\n\n/* ------------------------------------------------------------------ web app entry points */\n\nfunction doGet(e) {\n  var p = (e && e.parameter) ? e.parameter : {};\n\n  // The website asks for the client list (owner only, needs the PIN)\n  if (p.action === 'clients') {\n    var chk = checkPin(p.pin, true);\n    if (!chk.ok) return json({ ok: false, error: chk.error });\n    try { return json({ ok: true, clients: listClients() }); }\n    catch (err) { return json({ ok: false, error: String(err) }); }\n  }\n\n  // ---- the customer side: mobile number + access code in, a customer session token out; every answer is about that one customer only\n  if (p.action === 'clogin') return json(customerLogin(p.mobile, p.pw || p.code));\n  if (p.action === 'csetpw') return json(customerSetPassword(p.token, p.pw));\n  if (p.action === 'myaddendum') {\n    var cid = customerId(p.token);\n    if (!cid) return json({ ok: false, error: 'denied' });\n    var cpdf = readAddendum(cid, p.n);\n    return json(cpdf ? { ok: true, pdf: cpdf } : { ok: false, error: 'not found' });\n  }\n  if (p.action === 'me') return json(customerView(p.token));\n  if (p.action === 'myagreement') return json(customerAgreement(p.token));\n  // the owner changes a client's plan from the next payment cycle, and later fetches the saved addendum\n  if (p.action === 'changeplan') return json(changePlan(p.pin, p.id, p.plan, p.fee, p.svc));\n  if (p.action === 'addendum') {\n    var ach = checkPin(p.pin, true);\n    if (!ach.ok) return json({ ok: false, error: ach.error });\n    var apdf = readAddendum(String(p.id || ''), p.n);\n    return json(apdf ? { ok: true, pdf: apdf } : { ok: false, error: 'not found' });\n  }\n  // the owner makes (or renews) a customer's access code\n  if (p.action === 'makecode') return json(makeCustomerCode(p.pin, p.id));\n\n  // Who may unlock: does the owner need an authenticator code yet?\n  if (p.action === 'authinfo') return json({ ok: true, totp: totpEnabled() });\n  // PIN (+ authenticator code) in, a session token out\n  if (p.action === 'login') return json(login(p.pin, p.code, p.mobile, p.scope));\n  // Switching the authenticator on (needs a signed-in session): get the key, then confirm with the first code\n  if (p.action === 'totpstart') return json(totpStart(p.pin));\n  if (p.action === 'totpconfirm') return json(totpConfirm(p.pin, p.code));\n\n  // The website checks the owner PIN before it lets you change the services of an agreement\n  if (p.action === 'checkpin') {\n    var cp = checkPin(p.pin);\n    return json(cp.ok ? { ok: true } : { ok: false, error: cp.error });\n  }\n\n  // Forgot PIN, step 1: the owner's mobile number is checked, then a 6-digit code is emailed to the owner\n  if (p.action === 'forgot') return json(forgotPin(p.mobile));\n  // Forgot PIN, step 2: the code and a new PIN\n  if (p.action === 'resetpin') return json(resetPin(p.mobile, p.code, p.newpin));\n\n  // The website asks for one saved agreement (owner only, needs the PIN)\n  if (p.action === 'agreement') {\n    var chk2 = checkPin(p.pin, true);\n    if (!chk2.ok) return json({ ok: false, error: chk2.error });\n    try {\n      var pdf = readAgreementFile(String(p.id || ''));\n      return pdf ? json({ ok: true, pdf: pdf }) : json({ ok: false, error: 'not found' });\n    } catch (err) { return json({ ok: false, error: String(err) }); }\n  }\n\n  // Quick self-test from a browser:  <web app URL>?test=<PIN>&mobile=<your mobile>&code=<authenticator code, if switched on>\n  if (p.test && login(p.test, p.code, p.mobile).ok) {\n    try {\n      return reply(saveAgreement({\n        secret: SECRET, id: 'test-' + Date.now(), output: 'Test', client: 'TEST - you can delete this row',\n        start: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), services: []\n      }));\n    } catch (err) {\n      return reply('error: ' + err);\n    }\n  }\n  return ContentService.createTextOutput('Jatayu SLA log is running.');\n}\n\n// Run this ONCE from the editor (pick \"testRun\" in the top bar, press Run).\n// It asks for permission the first time, then adds a TEST row to your sheet.\nfunction testRun() {\n  Logger.log(saveAgreement({\n    secret: SECRET, id: 'test-' + Date.now(), output: 'Test', client: 'TEST - you can delete this row',\n    start: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), services: []\n  }));\n}\n\nfunction doPost(e) {\n  try {\n    if (!e || !e.postData || !e.postData.contents) { note('doPost was called with no data'); return reply('no data'); }\n    var d = JSON.parse(e.postData.contents);\n    var result = (d && d.action === 'payment') ? savePayment(d)\n               : (d && d.action === 'agreementFile') ? saveAgreementFileWithRow(d)\n               : (d && d.action === 'addendumFile') ? saveAddendumFile(d)\n               : saveAgreement(d);\n    console.log('RESULT: ' + result);\n    return reply(result);\n  } catch (err) {\n    console.log('ERROR: ' + err);\n    note('ERROR: ' + err);\n    return reply('error: ' + err);\n  }\n}\n\n/* ------------------------------------------------------------------ one agreement */\n\nfunction saveAgreement(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    if (!allowed(d)) return 'denied';\n    if (!d.id) { console.log('NO ID in the request'); note('NO ID in the request'); return 'no id'; }\n\n    getPaySheet();                       // the formulas below look at the Payments tab, so it must exist\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    var isNew = !r;\n    if (isNew) r = Math.max(sh.getLastRow(), 1) + 1;\n\n    var services = (d.services || []);\n    while (services.length < 7) services.push('');\n    var now = new Date();\n    var idL = letter(C.ID);\n\n    // text stays text (set the format BEFORE writing)\n    sh.getRange(r, C.CONTACT).setNumberFormat('@');\n    sh.getRange(r, C.NOTICE, 1, 2).setNumberFormat('@');\n\n    // created on: written once, never changed after\n    if (isNew) sh.getRange(r, C.CREATED).setValue(now).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n    if (isNew) { sh.getRange(r, C.CCODE).setNumberFormat('@').setValue(newCustomerCode()); }\n\n    // client, business type, contact, package, fee, plan activation date\n    sh.getRange(r, C.CLIENT, 1, 6).setValues([[\n      d.client || '', d.bizType || '', text(d.contact), d.pkg || '', d.fee || '', parseDate(d.start)\n    ]]);\n    sh.getRange(r, C.START).setNumberFormat('dd mmm yyyy');\n\n    // services, terms, signatories, output, last updated, id\n    sh.getRange(r, C.SVC, 1, 14).setValues([[\n      services[0], services[1], services[2], services[3], services[4], services[5], services[6],\n      text(d.notice), text(d.hours), d.signClient || '', d.signProvider || '', d.output || '', now, String(d.id)\n    ]]);\n    sh.getRange(r, C.UPD).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n\n    // formulas\n    var H = letter(C.START) + r, I = letter(C.MONTHS) + r, J = letter(C.TILL) + r;\n    var idCell = idL + r;\n    var cnt = 'COUNTIF(' + PAY_NAME + '!$G$2:$G,' + idCell + ')';\n    // Paid till: end of the latest paid period. Blank until a first payment is recorded.\n    sh.getRange(r, C.TILL).setFormula(\n      '=IF(' + H + '=\"\",\"\",IF(' + cnt + '=0,\"\",MAXIFS(' + PAY_NAME + '!$E$2:$E,' + PAY_NAME + '!$G$2:$G,' + idCell + ')))'\n    ).setNumberFormat('dd mmm yyyy');\n    // whole months covered, worked out in days so that month-end start dates (31st, 30th) do not lose a month\n    sh.getRange(r, C.MONTHS).setFormula('=IF(' + H + '=\"\",\"\",IF(' + J + '=\"\",0,ROUND((' + J + '+1-' + H + ')/30.4375,0)))');\n    sh.getRange(r, C.LASTPAY).setFormula(\n      '=IF(' + H + '=\"\",\"\",IF(' + cnt + '=0,\"\",MAXIFS(' + PAY_NAME + '!$A$2:$A,' + PAY_NAME + '!$G$2:$G,' + idCell + ')))'\n    ).setNumberFormat('dd mmm yyyy');\n    // Next payment due: the day after Paid till, or the activation date while nothing is paid yet\n    sh.getRange(r, C.NEXT).setFormula('=IF(' + H + '=\"\",\"\",IF(' + J + '=\"\",' + H + ',' + J + '+1))').setNumberFormat('dd mmm yyyy');\n    sh.getRange(r, C.STATUS).setFormula(\n      '=IF(' + H + '=\"\",\"No start date\",IF(TODAY()<' + H + ',\"Upcoming\",IF(' + J + '=\"\",\"Payment pending\",IF(TODAY()<=' + J + ',\"Active\",\"Expired\"))))'\n    );\n\n    // the payment received together with the agreement becomes the first row in Payments\n    if (d.firstPayment) saveFirstPayment(d, sh.getRange(r, C.CLIENT).getValue());\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\n/* ------------------------------------------------------------------ one payment */\n\nfunction savePayment(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    var chk = checkPin(d.pin, true);\n    if (!chk.ok) return chk.error;\n\n    var when = parseDate(d.date), from = parseDate(d.from), to = parseDate(d.to);\n    if (!d.id || !when || !from || !to) { note('PAYMENT without an id, payment date or period'); return 'bad payment'; }\n    if (to < from || (to - from) / 86400000 > 400) { note('PAYMENT with an impossible period: ' + d.from + ' to ' + d.to); return 'bad period'; }\n    var limit = new Date(); limit.setDate(limit.getDate() + 1); limit.setHours(23, 59, 59, 0);\n    if (when > limit) { note('PAYMENT dated in the future: ' + d.date); return 'future date'; }\n\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    if (!r) { note('PAYMENT for an unknown agreement: ' + d.id); return 'unknown agreement'; }\n    var client = sh.getRange(r, C.CLIENT).getValue();\n\n    var pay = getPaySheet();\n    var last = pay.getLastRow();\n    var tz = Session.getScriptTimeZone();\n    var fromStamp = Utilities.formatDate(from, tz, 'yyyy-MM-dd'), toStamp = Utilities.formatDate(to, tz, 'yyyy-MM-dd');\n    var maxNo = 0;\n    if (last >= 2) {\n      var rows = pay.getRange(2, 1, last - 1, 8).getValues();\n      for (var i = 0; i < rows.length; i++) {\n        var m = /^JDS-(\\d+)$/.exec(String(rows[i][7] || ''));\n        if (m && Number(m[1]) > maxNo) maxNo = Number(m[1]);\n        if (cleanReceipt(d.receipt) && String(rows[i][7]) === cleanReceipt(d.receipt)) return 'duplicate';\n        var same = String(rows[i][6]) === String(d.id) &&\n                   rows[i][3] instanceof Date && rows[i][4] instanceof Date &&\n                   Utilities.formatDate(rows[i][3], tz, 'yyyy-MM-dd') === fromStamp &&\n                   Utilities.formatDate(rows[i][4], tz, 'yyyy-MM-dd') === toStamp &&\n                   String(rows[i][2]) === text(d.amount);\n        if (same) return 'duplicate';   // the same payment sent twice is ignored\n      }\n    }\n    var receipt = cleanReceipt(d.receipt) || ('JDS-' + ('0000' + (maxNo + 1)).slice(-4));\n    var nr = last + 1;\n    pay.getRange(nr, 3).setNumberFormat('@');\n    pay.getRange(nr, 1, 1, 9).setValues([[when, client, text(d.amount), from, to, d.note || '', String(d.id), receipt, new Date()]]);\n    pay.getRange(nr, 1).setNumberFormat('dd mmm yyyy');\n    pay.getRange(nr, 4, 1, 2).setNumberFormat('dd mmm yyyy');\n    pay.getRange(nr, 9).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\nfunction cleanReceipt(v) {\n  var r = String(v || '');\n  return /^[A-Za-z0-9-]{4,40}$/.test(r) ? r : '';\n}\n\n// The payment that arrives with a new agreement. Sending the same agreement again updates it, never doubles it.\nfunction saveFirstPayment(d, client) {\n  var f = d.firstPayment;\n  var receipt = cleanReceipt(f && f.receipt);\n  if (!f || !receipt) return;\n  var when = parseDate(f.date), from = parseDate(f.from), to = parseDate(f.to);\n  if (!when || !from || !to || to < from) { note('FIRST PAYMENT with bad dates: ' + f.date + ' / ' + f.from + ' / ' + f.to); return; }\n\n  var pay = getPaySheet();\n  var last = pay.getLastRow();\n  var rowNo = 0;\n  if (last >= 2) {\n    var rows = pay.getRange(2, 1, last - 1, 8).getValues();\n    for (var i = 0; i < rows.length; i++) {\n      if (String(rows[i][7]) === receipt && String(rows[i][6]) === String(d.id)) { rowNo = i + 2; break; }\n    }\n  }\n  if (!rowNo) rowNo = last + 1;\n  pay.getRange(rowNo, 3).setNumberFormat('@');\n  pay.getRange(rowNo, 1, 1, 9).setValues([[when, client, text(f.amount), from, to, f.note || '', String(d.id), receipt, new Date()]]);\n  pay.getRange(rowNo, 1).setNumberFormat('dd mmm yyyy');\n  pay.getRange(rowNo, 4, 1, 2).setNumberFormat('dd mmm yyyy');\n  pay.getRange(rowNo, 9).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n}\n\n/* ------------------------------------------------------------------ the confirmed agreement, saved once */\n\nfunction getFilesSheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(FILES_TAB);\n  if (!sh) {\n    sh = ss.insertSheet(FILES_TAB);\n    sh.getRange(1, 1, 1, 4).setValues([['Agreement ID', 'Part', 'Of', 'PDF data (text). Do not edit.']]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n  }\n  return sh;\n}\n\n// The request carries the agreement row too, so the order in which things arrive does not matter.\nfunction saveAgreementFileWithRow(d) {\n  if (d && d.agreement) {\n    var first = saveAgreement(d.agreement);\n    if (first === 'denied') return 'denied';\n  }\n  return saveAgreementFile(d);\n}\n\n// Keeps the confirmed agreement PDF inside this spreadsheet, once per client. A second try never replaces it.\nfunction saveAgreementFile(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(25000);\n    if (!allowed(d)) return 'denied';\n    if (!d.id) return 'no id';\n    var b64 = String(d.pdf || '');\n    if (b64.indexOf('JVBER') !== 0 || b64.length > 4000000) { note('AGREEMENT FILE was not a PDF or was too large (' + b64.length + ' characters)'); return 'bad file'; }\n\n    var sh = getSheet();\n    var r = findRow(sh, d.id);\n    if (!r) { note('AGREEMENT FILE for an unknown agreement: ' + d.id); return 'unknown agreement'; }\n    var status = sh.getRange(r, C.FILE);\n    if (String(status.getValue() || '') !== '') return 'exists';     // single time: the first copy stays\n\n    var where = storeChunks(String(d.id), b64);\n\n    var kb = Math.round(b64.length * 0.75 / 1024);\n    var when = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd MMM yyyy, hh:mm a');\n    sh.getRange(r, C.FROWS).setValue(where);\n    status.setValue('Saved ' + when + ' (' + kb + ' KB)');           // written last: it marks the copy as complete\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\n// Cuts a long text into pieces that fit in cells and appends them to the \"Agreement files\" tab. Returns \"first-last\" row numbers.\nfunction storeChunks(key, b64) {\n  var parts = [];\n  for (var i = 0; i < b64.length; i += CHUNK) parts.push(b64.substr(i, CHUNK));\n  var rows = [];\n  for (var j = 0; j < parts.length; j++) rows.push([key, j + 1, parts.length, parts[j]]);\n  var fs = getFilesSheet();\n  var start = fs.getLastRow() + 1;\n  fs.getRange(start, 4, rows.length, 1).setNumberFormat('@');       // keep the text exactly as it is\n  fs.getRange(start, 1, rows.length, 4).setValues(rows);\n  return start + '-' + (start + rows.length - 1);\n}\n\n// The other way: the pieces back together, or '' if anything is missing.\nfunction readChunks(key, rowsText) {\n  var m = /^(\\d+)-(\\d+)$/.exec(String(rowsText || ''));\n  if (!m) return '';\n  var first = Number(m[1]), count = Number(m[2]) - first + 1;\n  var vals = getFilesSheet().getRange(first, 1, count, 4).getValues();\n  var parts = [];\n  for (var i = 0; i < vals.length; i++) {\n    if (String(vals[i][0]) !== String(key)) return '';\n    parts[Number(vals[i][1]) - 1] = String(vals[i][3]);\n  }\n  for (var k = 0; k < parts.length; k++) if (parts[k] === undefined) return '';\n  return parts.join('');\n}\n\n// Gives back the saved PDF as text (base64), or '' if there is none.\nfunction readAgreementFile(id) {\n  if (!id) return '';\n  var sh = getSheet();\n  var r = findRow(sh, id);\n  if (!r) return '';\n  return readChunks(String(id), sh.getRange(r, C.FROWS).getValue());\n}\n\n/* ------------------------------------------------------------------ plan changes */\n\nvar PLAN_TAB = 'Plan changes';\nfunction getPlanSheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(PLAN_TAB);\n  if (!sh) {\n    sh = ss.insertSheet(PLAN_TAB);\n    sh.getRange(1, 1, 1, 8).setValues([['Agreement ID', 'Effective from', 'Plan', 'Monthly fee', 'Services (7, with |)', 'Changed on', 'Addendum rows (do not edit)', 'Previous plan']]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n  }\n  return sh;\n}\n\n// id -> the plans this client has had, oldest first. Only clients who changed plan have rows here.\nfunction readPlanChanges() {\n  var sh = getPlanSheet();\n  var last = sh.getLastRow();\n  var map = {};\n  if (last < 2) return map;\n  var rows = sh.getRange(2, 1, last - 1, 8).getValues();\n  for (var i = 0; i < rows.length; i++) {\n    var id = String(rows[i][0] || '');\n    if (!id) continue;\n    var sv = String(rows[i][4] || '').split('|');\n    while (sv.length < 7) sv.push('');\n    (map[id] = map[id] || []).push({\n      n: i + 2, from: ymd(rows[i][1]), pkg: String(rows[i][2] || ''), fee: String(rows[i][3] || ''),\n      services: sv.slice(0, 7), prev: String(rows[i][7] || ''), hasAddendum: String(rows[i][6] || '') !== ''\n    });\n  }\n  Object.keys(map).forEach(function (k) { map[k].sort(function (a, b) { return a.from === b.from ? a.n - b.n : (a.from < b.from ? -1 : 1); }); });\n  return map;\n}\n\n// Owner only. The new plan starts with the next payment cycle; what is already paid stays on the old plan.\nfunction changePlan(pin, id, pkg, fee, svc) {\n  var chk = checkPin(pin, true);\n  if (!chk.ok) return { ok: false, error: chk.error };\n  pkg = String(pkg || '').trim().slice(0, 60);\n  fee = String(fee || '').trim().slice(0, 30);\n  if (!pkg || !/^[0-9][0-9,.]*( \\(starting\\))?$/.test(fee)) return { ok: false, error: 'bad' };\n  var services = String(svc || '').split('|');\n  while (services.length < 7) services.push('');\n  services = services.slice(0, 7).map(function (x) { return String(x).trim().slice(0, 60); });\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    var sh = getSheet();\n    var r = findRow(sh, String(id || ''));\n    if (!r) return { ok: false, error: 'not found' };\n    var cur = sh.getRange(r, 1, 1, HEAD.length).getValues()[0];\n    var next = cur[C.NEXT - 1], start = cur[C.START - 1];\n    var eff = (next instanceof Date) ? next : ((start instanceof Date) ? start : null);\n    if (!eff) return { ok: false, error: 'no date' };\n    var ps = getPlanSheet();\n    var now = new Date();\n    if (!(readPlanChanges()[String(id)] || []).length) {       // the first change also records the plan the client started with\n      var oldSv = [];\n      for (var k = 0; k < 7; k++) oldSv.push(String(cur[C.SVC - 1 + k] || ''));\n      var r0 = ps.getLastRow() + 1;\n      ps.getRange(r0, 1, 1, 8).setNumberFormat('@');\n      ps.getRange(r0, 1, 1, 8).setValues([[String(id), (start instanceof Date) ? start : eff, String(cur[C.PKG - 1] || ''), String(cur[C.FEE - 1] || ''), oldSv.join('|'), now, '', '']]);\n      ps.getRange(r0, 2).setNumberFormat('dd mmm yyyy'); ps.getRange(r0, 6).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n    }\n    var rn = ps.getLastRow() + 1;\n    ps.getRange(rn, 1, 1, 8).setNumberFormat('@');\n    ps.getRange(rn, 1, 1, 8).setValues([[String(id), eff, pkg, fee, services.join('|'), now, '', String(cur[C.PKG - 1] || '')]]);\n    ps.getRange(rn, 2).setNumberFormat('dd mmm yyyy'); ps.getRange(rn, 6).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');\n\n    sh.getRange(r, C.PKG).setValue(pkg);\n    sh.getRange(r, C.FEE).setNumberFormat('@').setValue(fee);\n    sh.getRange(r, C.SVC, 1, 7).setValues([services]);\n    sh.getRange(r, C.UPD).setValue(now);\n    return { ok: true, n: rn, effective: ymd(eff) };\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\n// The one-page plan change addendum (PDF), kept once for each change.\nfunction saveAddendumFile(d) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(25000);\n    var chk = checkPin(d.pin, true);\n    if (!chk.ok) return chk.error;\n    var b64 = String(d.pdf || ''), n = Number(d.n);\n    if (b64.indexOf('JVBER') !== 0 || b64.length > 4000000) return 'bad file';\n    var ps = getPlanSheet();\n    if (!(n >= 2 && n <= ps.getLastRow())) return 'unknown change';\n    var row = ps.getRange(n, 1, 1, 8).getValues()[0];\n    if (String(row[0]) !== String(d.id)) return 'unknown change';\n    if (String(row[6] || '') !== '') return 'exists';\n    ps.getRange(n, 7).setValue(storeChunks('chg:' + d.id + ':' + n, b64));\n    return 'ok';\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\nfunction readAddendum(id, n) {\n  n = Number(n);\n  var ps = getPlanSheet();\n  if (!(n >= 2 && n <= ps.getLastRow())) return '';\n  var row = ps.getRange(n, 1, 1, 8).getValues()[0];\n  if (String(row[0]) !== String(id)) return '';\n  return readChunks('chg:' + id + ':' + n, row[6]);\n}\n\n/* ------------------------------------------------------------------ customers: their own page, read only */\n\nvar CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';     // no 0, O, 1, I: easy to read out and to type\nvar CUSTOMER_SESSION = 7200;\n\nfunction newCustomerCode() {\n  var hex = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');\n  var out = '';\n  for (var i = 0; i < 8; i++) out += CODE_CHARS.charAt(parseInt(hex.substr(i * 2, 2), 16) % 32);\n  return out.slice(0, 4) + '-' + out.slice(4);\n}\nfunction normCode(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }\n\nfunction toHex(bytes) {\n  var out = '';\n  for (var i = 0; i < bytes.length; i++) out += ('0' + (bytes[i] & 255).toString(16)).slice(-2);\n  return out;\n}\n// a salted, repeated SHA-256: the password itself is never stored\nfunction hashPassword(salt, pw) {\n  var h = toHex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + pw, Utilities.Charset.UTF_8));\n  for (var i = 0; i < 300; i++) h = toHex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h + salt, Utilities.Charset.UTF_8));\n  return h;\n}\nfunction makePasswordRecord(pw) {\n  var salt = Utilities.getUuid().replace(/-/g, '').slice(0, 16);\n  return salt + '$' + hashPassword(salt, pw);\n}\nfunction passwordMatches(record, pw) {\n  var parts = String(record || '').split('$');\n  return parts.length === 2 && hashPassword(parts[0], pw) === parts[1];\n}\n\n// Mobile number + password. The very first time, the access code takes the place of the password,\n// and the website then asks the customer to choose their own. 5 wrong tries per mobile number, then 15 minutes of waiting.\nfunction customerLogin(mobile, secret) {\n  var m = last10(mobile), pw = String(secret || '');\n  if (m.length !== 10 || !pw) return { ok: false, error: 'denied' };\n  var cache = CacheService.getScriptCache();\n  var key = 'cfail_' + m;\n  var fails = Number(cache.get(key) || 0);\n  if (fails >= 5) return { ok: false, error: 'locked' };\n  var sh = getSheet();\n  var last = sh.getLastRow();\n  if (last >= 2) {\n    var vals = sh.getRange(2, 1, last - 1, HEAD.length).getValues();\n    var asCode = normCode(pw);\n    for (var i = 0; i < vals.length; i++) {\n      var id = String(vals[i][C.ID - 1] || '');\n      if (!id || id.indexOf('test-') === 0) continue;\n      if (last10(vals[i][C.CONTACT - 1]) !== m) continue;\n      var record = String(vals[i][C.CPASS - 1] || '');\n      var token;\n      if (record) {\n        if (passwordMatches(record, pw)) {\n          token = Utilities.getUuid().replace(/-/g, '');\n          cache.put('ctok_' + token, id, CUSTOMER_SESSION); cache.remove(key);\n          return { ok: true, token: token };\n        }\n      } else if (asCode && normCode(vals[i][C.CCODE - 1]) === asCode) {\n        token = Utilities.getUuid().replace(/-/g, '');\n        cache.put('atok_' + token, id, 900);                       // 15 minutes to choose a password\n        cache.remove(key);\n        return { ok: true, activate: true, token: token };\n      }\n    }\n  }\n  cache.put(key, String(fails + 1), 900);\n  return { ok: false, error: 'denied' };\n}\n\n// First time only: the customer chooses their own password. The access code stops working at once.\nfunction customerSetPassword(token, pw) {\n  var t = String(token || ''), p = String(pw || '');\n  if (!/^[0-9a-f]{32}$/.test(t)) return { ok: false, error: 'denied' };\n  var cache = CacheService.getScriptCache();\n  var id = cache.get('atok_' + t);\n  if (!id) return { ok: false, error: 'denied' };\n  if (p.length < 6 || p.length > 40) return { ok: false, error: 'weak' };\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    var sh = getSheet();\n    var r = findRow(sh, id);\n    if (!r) return { ok: false, error: 'denied' };\n    if (String(sh.getRange(r, C.CPASS).getValue() || '') !== '') return { ok: false, error: 'denied' };   // already set\n    sh.getRange(r, C.CPASS).setNumberFormat('@').setValue(makePasswordRecord(p));\n    sh.getRange(r, C.CCODE).setNumberFormat('@').setValue('');\n    cache.remove('atok_' + t);\n    var token = Utilities.getUuid().replace(/-/g, '');\n    cache.put('ctok_' + token, id, CUSTOMER_SESSION);\n    return { ok: true, token: token };\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\nfunction customerId(token) {\n  var t = String(token || '');\n  if (!/^[0-9a-f]{32}$/.test(t)) return '';\n  return CacheService.getScriptCache().get('ctok_' + t) || '';\n}\n\n// What one customer may see: their own plan, payments and receipts. Nothing about anyone else, and no access code.\nfunction customerView(token) {\n  var id = customerId(token);\n  if (!id) return { ok: false, error: 'denied' };\n  var all = listClients();\n  for (var i = 0; i < all.length; i++) {\n    if (all[i].id !== id) continue;\n    var c = all[i];\n    return {\n      ok: true,\n      asOf: new Date().getTime(),\n      c: {\n        client: c.client, contact: c.contact, pkg: c.pkg, fee: c.fee, start: c.start, months: c.months,\n        till: c.till, lastPay: c.lastPay, next: c.next, status: c.status, services: c.services,\n        notice: c.notice, hours: c.hours, hasAgreement: !!c.agreement, payments: c.payments, planHistory: c.planHistory\n      }\n    };\n  }\n  return { ok: false, error: 'denied' };\n}\n\nfunction customerAgreement(token) {\n  var id = customerId(token);\n  if (!id) return { ok: false, error: 'denied' };\n  var pdf = readAgreementFile(id);\n  return pdf ? { ok: true, pdf: pdf } : { ok: false, error: 'not found' };\n}\n\n// Owner only: a fresh access code for one client (the old one stops working at once)\nfunction makeCustomerCode(pin, id) {\n  var chk = checkPin(pin, true);\n  if (!chk.ok) return { ok: false, error: chk.error };\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(20000);\n    var sh = getSheet();\n    var r = findRow(sh, String(id || ''));\n    if (!r) return { ok: false, error: 'not found' };\n    var code = newCustomerCode();\n    sh.getRange(r, C.CCODE).setNumberFormat('@').setValue(code);\n    sh.getRange(r, C.CPASS).setNumberFormat('@').setValue('');     // the customer sets a new password with this code\n    return { ok: true, code: code };\n  } finally {\n    try { lock.releaseLock(); } catch (x) {}\n  }\n}\n\n/* ------------------------------------------------------------------ client list for the website */\n\nfunction listClients() {\n  var sh = getSheet();\n  var last = sh.getLastRow();\n  var out = [];\n  if (last < 2) return out;\n  var pays = readPayments();\n  var plans = readPlanChanges();\n  var vals = sh.getRange(2, 1, last - 1, HEAD.length).getValues();\n  for (var i = 0; i < vals.length; i++) {\n    var v = vals[i];\n    var id = String(v[C.ID - 1] || '');\n    if (!id || id.indexOf('test-') === 0) continue;\n    var services = [];\n    for (var k = 0; k < 7; k++) services.push(String(v[C.SVC - 1 + k] || ''));\n    out.push({\n      id: id,\n      client: String(v[C.CLIENT - 1] || ''),\n      biz: String(v[C.BIZ - 1] || ''),\n      contact: String(v[C.CONTACT - 1] || ''),\n      pkg: String(v[C.PKG - 1] || ''),\n      fee: String(v[C.FEE - 1] || ''),\n      start: ymd(v[C.START - 1]),\n      months: v[C.MONTHS - 1] === '' ? '' : Number(v[C.MONTHS - 1]),\n      till: ymd(v[C.TILL - 1]),\n      lastPay: ymd(v[C.LASTPAY - 1]),\n      next: ymd(v[C.NEXT - 1]),\n      status: String(v[C.STATUS - 1] || ''),\n      services: services,\n      notice: String(v[C.NOTICE - 1] || ''),\n      hours: String(v[C.HOURS - 1] || ''),\n      signClient: String(v[C.SIGNC - 1] || ''),\n      signProvider: String(v[C.SIGNP - 1] || ''),\n      output: String(v[C.OUT - 1] || ''),\n      created: stamp(v[C.CREATED - 1]),\n      updated: stamp(v[C.UPD - 1]),\n      agreement: String(v[C.FILE - 1] || ''),\n      customerCode: String(v[C.CCODE - 1] || ''),\n      customerHasPassword: !!String(v[C.CPASS - 1] || ''),\n      planHistory: plans[id] || [{ n: 0, from: ymd(v[C.START - 1]), pkg: String(v[C.PKG - 1] || ''), fee: String(v[C.FEE - 1] || ''), services: services, prev: '', hasAddendum: false }],\n      payments: pays[id] || []\n    });\n  }\n  return out;\n}\n\n// every recorded payment, grouped by agreement id, newest first\nfunction readPayments() {\n  var sh = getPaySheet();\n  var last = sh.getLastRow();\n  var map = {};\n  if (last < 2) return map;\n  var rows = sh.getRange(2, 1, last - 1, 8).getValues();\n  for (var i = 0; i < rows.length; i++) {\n    var id = String(rows[i][6] || '');\n    if (!id) continue;\n    (map[id] = map[id] || []).push({\n      date: ymd(rows[i][0]), amount: String(rows[i][2] || ''),\n      from: ymd(rows[i][3]), to: ymd(rows[i][4]),\n      note: String(rows[i][5] || ''), receipt: String(rows[i][7] || '')\n    });\n  }\n  Object.keys(map).forEach(function (k) {\n    map[k].sort(function (a, b) { return a.date === b.date ? (a.receipt < b.receipt ? 1 : -1) : (a.date < b.date ? 1 : -1); });\n  });\n  return map;\n}\n\n/* ------------------------------------------------------------------ helpers */\n\n// Checks the owner PIN. After 8 wrong tries it refuses everything for 15 minutes.\n/* ------------------------------------------------------------------ forgot PIN */\n\nfunction last10(v) { return String(v || '').replace(/\\D/g, '').slice(-10); }\nfunction maskEmail(e) { var i = String(e).indexOf('@'); return i < 3 ? String(e) : String(e).slice(0, 2) + '***' + String(e).slice(i); }\n\n// A code goes only to the owner's own email, never to whoever typed the number, so a number found on the poster is not enough.\nfunction forgotPin(mobile) {\n  var cache = CacheService.getScriptCache();\n  var n = Number(cache.get('forgotCount') || 0);\n  if (n >= 3) return { ok: false, error: 'limit' };           // 3 requests an hour, right or wrong\n  cache.put('forgotCount', String(n + 1), 3600);\n  if (last10(OWNER_MOBILE).length !== 10 || last10(mobile) !== last10(OWNER_MOBILE)) {\n    note('PIN reset was asked with a mobile number that does not match');\n    return { ok: false, error: 'mobile' };\n  }\n  var code = String(parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 900000 + 100000);\n  cache.put('resetCode', code, 900);                           // valid for 15 minutes\n  cache.remove('resetTries');\n  try {\n    MailApp.sendEmail(OWNER_EMAIL, 'Jatayu SLA: your PIN reset code',\n      'Your PIN reset code is ' + code + '.\\n\\nIt works for 15 minutes. If you did not ask for it, ignore this email; your PIN has not changed.');\n  } catch (err) {\n    note('PIN reset email could not be sent: ' + err);\n    return { ok: false, error: 'mail' };\n  }\n  return { ok: true, to: maskEmail(OWNER_EMAIL) };\n}\n\nfunction resetPin(mobile, code, newPin) {\n  var cache = CacheService.getScriptCache();\n  var tries = Number(cache.get('resetTries') || 0);\n  if (tries >= 5) return { ok: false, error: 'limit' };\n  cache.put('resetTries', String(tries + 1), 900);\n  if (last10(OWNER_MOBILE).length !== 10 || last10(mobile) !== last10(OWNER_MOBILE)) return { ok: false, error: 'mobile' };\n  var saved = cache.get('resetCode');\n  if (!saved) return { ok: false, error: 'expired' };\n  if (String(code || '').trim() !== saved) return { ok: false, error: 'code' };\n  if (!/^[A-Za-z0-9@#$%!._-]{4,20}$/.test(String(newPin || ''))) return { ok: false, error: 'badpin' };\n  PropertiesService.getScriptProperties().setProperty('ADMIN_PIN', String(newPin));\n  PropertiesService.getScriptProperties().deleteProperty('TOTP_SECRET');   // lost phone? this is the way back: set it up again at the next unlock\n  PropertiesService.getScriptProperties().deleteProperty('TOTP_PENDING');\n  cache.remove('resetCode'); cache.remove('resetTries'); cache.remove('pinfails');\n  note('The PIN was changed with a reset code');\n  return { ok: true };\n}\n\n// Run this ONCE from the editor (pick \"authorizeMail\", press Run, allow it). It lets the script email you the reset code.\nfunction authorizeMail() {\n  MailApp.sendEmail(OWNER_EMAIL, 'Jatayu SLA: email permission works', 'This only checks that the script may send you an email. Nothing else was changed.');\n  Logger.log('Sent a test email to ' + OWNER_EMAIL);\n}\n\nfunction currentPin() {\n  var saved = PropertiesService.getScriptProperties().getProperty('ADMIN_PIN');\n  return saved ? saved : ADMIN_PIN;\n}\n\n/* ------------------------------------------------------------------ owner access: PIN + authenticator code */\n\nvar SESSION_SECONDS = 7200;     // after unlocking, the website may use the data for 2 hours\n\nfunction totpEnabled() { return !!PropertiesService.getScriptProperties().getProperty('TOTP_SECRET'); }\n\n// Every protected request carries a session token. The token comes from login: mobile number, PIN and authenticator code.\nfunction checkPin(pin, needClients) {\n  var cache = CacheService.getScriptCache();\n  var fails = Number(cache.get('pinfails') || 0);\n  if (fails >= 8) return { ok: false, error: 'locked' };\n  var x = String(pin || '');\n  if (/^[0-9a-f]{32}$/.test(x)) {                       // a session token; an expired one is not a wrong guess\n    var level = cache.get('tok_' + x);\n    if (!level) return { ok: false, error: 'denied' };\n    if (needClients && level !== 'c') return { ok: false, error: 'denied' };   // the Admin area alone does not open client data\n    return { ok: true };\n  }\n  cache.put('pinfails', String(fails + 1), 900);\n  note('Wrong PIN attempt ' + (fails + 1) + ' of 8');\n  return { ok: false, error: 'denied' };\n}\n\n// Registered mobile number + PIN (+ the 6-digit authenticator code once it is switched on) in, a session token out.\nfunction login(pin, code, mobile, scope) {\n  var cache = CacheService.getScriptCache();\n  var fails = Number(cache.get('pinfails') || 0);\n  if (fails >= 8) return { ok: false, error: 'locked' };\n  var mobileOk = last10(OWNER_MOBILE).length !== 10 || last10(mobile) === last10(OWNER_MOBILE);   // not enforced until a real number is set above\n  if (!mobileOk || String(pin || '') !== currentPin()) {\n    cache.put('pinfails', String(fails + 1), 900);\n    note('Wrong PIN attempt ' + (fails + 1) + ' of 8');\n    return { ok: false, error: 'denied' };\n  }\n  var on = totpEnabled();\n  if (on) {\n    if (!String(code || '').trim()) return { ok: false, error: 'code' };          // the PIN was right; the code is still needed\n    if (!verifyTotp(code, 'TOTP_SECRET')) {\n      cache.put('pinfails', String(fails + 1), 900);\n      note('Wrong authenticator code, attempt ' + (fails + 1) + ' of 8');\n      return { ok: false, error: 'code' };\n    }\n  }\n  cache.remove('pinfails');\n  var token = Utilities.getUuid().replace(/-/g, '');\n  cache.put('tok_' + token, scope === 'clients' ? 'c' : 'a', SESSION_SECONDS);\n  return { ok: true, token: token, totp: on };\n}\n\n/* ------------------------------------------------------------------ authenticator codes (TOTP, RFC 6238) */\n\nvar B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';\n\nfunction base32Encode(bytes) {\n  var bits = '', out = '';\n  for (var i = 0; i < bytes.length; i++) bits += ('00000000' + (bytes[i] & 255).toString(2)).slice(-8);\n  for (var j = 0; j + 5 <= bits.length; j += 5) out += B32.charAt(parseInt(bits.substr(j, 5), 2));\n  return out;\n}\n\nfunction base32Decode(str) {\n  var bits = '', bytes = [];\n  str = String(str).replace(/=+$/, '').toUpperCase();\n  for (var i = 0; i < str.length; i++) {\n    var v = B32.indexOf(str.charAt(i));\n    if (v < 0) continue;\n    bits += ('00000' + v.toString(2)).slice(-5);\n  }\n  for (var j = 0; j + 8 <= bits.length; j += 8) bytes.push(parseInt(bits.substr(j, 8), 2));\n  return bytes;\n}\n\nfunction totpAt(secretB32, step) {\n  var msg = [];\n  for (var i = 7; i >= 0; i--) { msg[i] = step & 255; step = Math.floor(step / 256); }\n  var sig = Utilities.computeHmacSignature(Utilities.MacAlgorithm.HMAC_SHA_1, msg, base32Decode(secretB32));\n  var off = sig[19] & 15;\n  var bin = ((sig[off] & 127) * 16777216) + ((sig[off + 1] & 255) << 16) + ((sig[off + 2] & 255) << 8) + (sig[off + 3] & 255);\n  return ('000000' + (bin % 1000000)).slice(-6);\n}\n\n// A code is good for the step it belongs to, one step either side (phone clocks differ a little), and only once.\nfunction verifyTotp(code, propName) {\n  var secret = PropertiesService.getScriptProperties().getProperty(propName);\n  var c = String(code || '').replace(/\\s/g, '');\n  if (!secret || !/^\\d{6}$/.test(c)) return false;\n  var cache = CacheService.getScriptCache();\n  var now = Math.floor(new Date().getTime() / 30000);\n  for (var d = -1; d <= 1; d++) {\n    if (totpAt(secret, now + d) === c) {\n      if (cache.get('used_' + (now + d))) return false;\n      cache.put('used_' + (now + d), '1', 180);\n      return true;\n    }\n  }\n  return false;\n}\n\nfunction newTotpSecret() {\n  var hex = '';\n  for (var k = 0; k < 2; k++) {                        // random bits from two UUIDs, leaving out the fixed version and variant digits\n    var u = Utilities.getUuid().replace(/-/g, '');\n    hex += u.slice(0, 12) + u.slice(13, 16) + u.slice(17);\n  }\n  var bytes = [];\n  for (var i = 0; i < 40; i += 2) bytes.push(parseInt(hex.substr(i, 2), 16));\n  return base32Encode(bytes);\n}\n\nfunction totpStart(token) {\n  var chk = checkPin(token);\n  if (!chk.ok) return { ok: false, error: chk.error };\n  if (totpEnabled()) return { ok: false, error: 'already' };\n  var secret = newTotpSecret();\n  PropertiesService.getScriptProperties().setProperty('TOTP_PENDING', secret);\n  return { ok: true, secret: secret, uri: 'otpauth://totp/Jatayu%20SLA:owner?secret=' + secret + '&issuer=Jatayu%20SLA&algorithm=SHA1&digits=6&period=30' };\n}\n\nfunction totpConfirm(token, code) {\n  var chk = checkPin(token);\n  if (!chk.ok) return { ok: false, error: chk.error };\n  var props = PropertiesService.getScriptProperties();\n  if (!props.getProperty('TOTP_PENDING')) return { ok: false, error: 'start' };\n  if (!verifyTotp(code, 'TOTP_PENDING')) return { ok: false, error: 'code' };\n  props.setProperty('TOTP_SECRET', props.getProperty('TOTP_PENDING'));\n  props.deleteProperty('TOTP_PENDING');\n  note('The authenticator code was switched on');\n  return { ok: true };\n}\n\nfunction allowed(d) {\n  if (d && d.secret === SECRET) return true;\n  // Shows up in Executions > (click the run) > log. Lengths only, never the words themselves.\n  var msg = 'DENIED: the website sent a secret word of length ' + (d && d.secret ? String(d.secret).length : 0) +\n            ' but this script expects length ' + SECRET.length + '. They must be exactly the same.';\n  console.log(msg); note(msg);\n  return false;\n}\n\nfunction findRow(sh, id) {\n  var last = sh.getLastRow();\n  if (last < 2) return 0;\n  var ids = sh.getRange(2, C.ID, last - 1, 1).getValues();\n  for (var i = 0; i < ids.length; i++) {\n    if (String(ids[i][0]) === String(id)) return i + 2;\n  }\n  return 0;\n}\n\nfunction getSpreadsheet() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (ss) return ss;\n  if (SHEET_ID) return SpreadsheetApp.openById(SHEET_ID);\n  throw new Error('This script is not attached to a sheet. Open the sheet, choose Extensions > Apps Script, and paste the code there.');\n}\n\nfunction getSheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(SHEET_NAME);\n  if (!sh) sh = ss.insertSheet(SHEET_NAME);\n  if (sh.getLastRow() > 0 && sh.getLastColumn() < HEAD.length) {\n    var have = sh.getLastColumn();\n    sh.getRange(1, have + 1, 1, HEAD.length - have).setValues([HEAD.slice(have)]).setFontWeight('bold').setBackground('#eaf2dc');\n  }\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n    sh.setFrozenColumns(3);\n    sh.setColumnWidth(1, 120);\n    sh.setColumnWidth(2, 150);\n    sh.setColumnWidth(3, 190);\n    var status = sh.getRange('A2:A1000');\n    var rules = [\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Active').setBackground('#c8f0c0').setFontColor('#0b4d1b').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Expired').setBackground('#f9bebe').setFontColor('#7a1010').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Upcoming').setBackground('#f9dca4').setFontColor('#5b4300').setRanges([status]).build(),\n      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Payment pending').setBackground('#f7d9ca').setFontColor('#7a3300').setRanges([status]).build()\n    ];\n    sh.setConditionalFormatRules(rules);\n  }\n  return sh;\n}\n\nfunction getPaySheet() {\n  var ss = getSpreadsheet();\n  var sh = ss.getSheetByName(PAY_NAME);\n  if (!sh) sh = ss.insertSheet(PAY_NAME);\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, PAY_HEAD.length).setValues([PAY_HEAD]).setFontWeight('bold').setBackground('#eaf2dc');\n    sh.setFrozenRows(1);\n    sh.setColumnWidth(2, 190);\n    sh.setColumnWidth(4, 220);\n  }\n  return sh;\n}\n\n// Writes a problem into a tab called \"Script log\" so you can read it right in the sheet.\nfunction note(msg) {\n  try {\n    var ss = getSpreadsheet();\n    var sh = ss.getSheetByName('Script log') || ss.insertSheet('Script log');\n    if (sh.getLastRow() === 0) sh.appendRow(['When', 'What happened']);\n    sh.appendRow([new Date(), String(msg)]);\n  } catch (x) {}\n}\n\nfunction parseDate(s) {\n  var m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(s || ''));\n  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : '';\n}\n\nfunction ymd(v) {\n  return (v instanceof Date) ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd') : '';\n}\n\nfunction stamp(v) {\n  return (v instanceof Date) ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') : '';\n}\n\n// A, B, ... Z for a column number\nfunction letter(n) { return String.fromCharCode(64 + n); }\n\n// keeps numbers like 0987... as text so Sheets does not drop leading zeros\nfunction text(v) { return v === undefined || v === null ? '' : String(v); }\n\nfunction reply(msg) { return ContentService.createTextOutput(msg); }\n\nfunction json(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\n";
   function newSecret(){
     var s = '';
     try{
@@ -24643,8 +24992,12 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   /* ---------- clients dashboard (owner) ---------- */
   /* the PIN is kept only while you are inside Clients. It is never saved on the device. */
   var sessionPin = '';
-  function getPin(){ return sessionPin; }
-  function setPin(p){ sessionPin = p || ''; }
+  function getPin(){ return sessionPin; }          /* the Admin area */
+  function clientsPin(){ return clientsTok; }      /* Clients, payments, agreements, plan changes: signed in again for this */
+  function setPin(p){
+    sessionPin = p || '';
+    if(!sessionPin){ adminMobileMem = ''; clientsTok = ''; svcUnlocked = false; try{ applySvcLock(); }catch(e){} }
+  }
   try{ localStorage.removeItem('jatayu-sla-pin'); }catch(e){}   /* an older version saved it here */
   var clients = [], clientFilter = 'all', clientQuery = '', openId = null;
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -24692,35 +25045,62 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       return j.clients;
     });
   }
-  function showPinCard(msg){
-    $('pinCard').hidden = false; $('clientsBody').hidden = true; $('pinInput').value = '';
+  /* ----- the admin login page: mobile number + PIN + authenticator code ----- */
+  function showAdminLogin(msg){
+    go('viewAdminLogin', 'Admin login');
     $('pinMain').hidden = false; $('forgotBox').hidden = true; $('totpBox').hidden = true;
-    $('codeInput').value = ''; showCodeFields(); loadAuthInfo();
-    $('clientsLock').hidden = true; $('clientsRefresh').hidden = true;
+    $('pinInput').value = ''; $('codeInput').value = ''; showCodeFields(); loadAuthInfo();
     setStatus(msg || '', !!msg);
+    $(($('adminMobile').value ? 'pinInput' : 'adminMobile')).focus();
+  }
+  function showPinCard(msg){ showAdminLogin(msg); }
+  /* every Admin page goes through here: signed in already, or sign in first and then carry on */
+  function requireAdmin(next){
+    if(!(SHEET_ENABLED && connected())){ next(); return; }     /* no sheet connected: nothing to protect */
+    if(getPin()){ next(); return; }
+    afterAdmin = next; showAdminLogin('');
+  }
+  /* Clients and Sheet settings: the PIN (and the code) once more, even when you are signed in */
+  function requireOwner(next){
+    if(!(SHEET_ENABLED && connected())){ next(); return; }
+    if(clientsTok){ next(); return; }
+    if(getPin()){ ownerNext = next; showOwnerGate(''); return; }
+    wantClients = true; afterAdmin = next; showAdminLogin('');
+  }
+  function showOwnerGate(msg){
+    go('viewOwnerGate', 'Owner only');
+    $('gatePin').value = ''; $('gateCode').value = ''; showCodeFields();
+    setStatus(msg || '', !!msg);
+    $('gatePin').focus();
+  }
+  function adminLoggedIn(token, mobile){
+    setPin(token); adminMobileMem = mobile || '';
+    svcUnlocked = false; applySvcLock();                    /* the services and the payment stay locked: only the PIN opens them */
+    if(wantClients){ clientsTok = token; wantClients = false; }
+    var next = afterAdmin || showHome; afterAdmin = null;
+    next();
   }
   function fetchAndShow(pin){
     setStatus('Loading clients…');
     return loadClients(pin).then(function(list){
-      setPin(pin); clients = list;
-      $('pinCard').hidden = true; $('clientsBody').hidden = false;
-      $('clientsLock').hidden = false; $('clientsRefresh').hidden = false;
+      clients = list;
       renderClients(); setStatus('');
       return true;
     }, function(err){
-      if(err && err.denied){ setPin(''); showPinCard('The session ended or the PIN was wrong. Unlock again.'); }
-      else if(err && err.locked){ showPinCard('Too many wrong tries. Wait 15 minutes, then try again.'); }
+      if(err && err.denied){ clientsTok = ''; ownerNext = showClients; if(getPin()) showOwnerGate('Your session ended. Enter the PIN again.'); else { afterAdmin = showClients; wantClients = true; showAdminLogin('Your session ended. Please log in again.'); } }
+      else if(err && err.locked){ showOwnerGate('Too many wrong tries. Wait 15 minutes, then try again.'); }
       else { setStatus('Could not read the sheet. Check your internet and tap Refresh.', true); }
       return false;
     });
   }
   function showClients(){
     if(!connected()){ setStatus('The Google Sheet is not connected.', true); return; }
+    var pin = clientsPin();
+    if(!pin){ requireOwner(showClients); return; }
     showOnly('viewClients');
     $('step').textContent = 'Clients';
     $('clientsHead').focus();
-    showPinCard('');
-    $('pinInput').focus();
+    fetchAndShow(pin);
   }
   function renderClients(){
     var counts = {all: clients.length, Active: 0, Expired: 0, 'Payment pending': 0, Upcoming: 0};
@@ -24777,7 +25157,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     renderClient(c);
     setTab(0);
     $('payDate').value = todayYmd();
-    $('payAmount').value = String(c.fee || '').replace(/\s*\(.*\)\s*$/, '');
+    $('payAmount').value = cleanAmount(planOn(c, c.next || c.start || todayYmd()).fee);
     $('payNote').value = '';
     var from = c.next || (c.start ? edate(c.start, 1) : todayYmd());
     $('payFrom').value = from; $('payTo').value = monthEnd(from); payToTouched = false;
@@ -24796,6 +25176,223 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     }
   }
   [0, 1, 2].forEach(function(i){ $('tab' + i).addEventListener('click', function(){ setTab(i); }); });
+  function renderPlanHistory(c){
+    var box = $('dPlanHist'); clear(box);
+    var hs = c.planHistory || [];
+    $('planHistCard').hidden = hs.length < 2;
+    hs.forEach(function(h, i){
+      var row = document.createElement('div'); row.className = 'payRow';
+      var pm = document.createElement('div'); pm.className = 'pm';
+      var s1 = document.createElement('strong'); s1.textContent = h.pkg + ' · ₹' + h.fee;
+      var s2 = document.createElement('span'); s2.textContent = (i === 0 ? 'From the start, ' : 'From ') + fmtDay(h.from) + (h.prev ? ' (was ' + h.prev + ')' : '');
+      pm.appendChild(s1); pm.appendChild(s2); row.appendChild(pm);
+      if(i > 0){
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small';
+        if(h.hasAddendum){
+          b.textContent = 'Paper';
+          b.setAttribute('aria-label', 'Download the plan change paper for ' + fmtDay(h.from));
+          b.addEventListener('click', function(){ adminAddendum(c, h, b); });
+        } else {
+          b.textContent = 'Save paper';
+          b.setAttribute('aria-label', 'Make and save the plan change paper for ' + fmtDay(h.from));
+          b.addEventListener('click', function(){ makeAddendum(c, hs[i - 1], h, b); });
+        }
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    });
+  }
+  function adminAddendum(c, h, btn){
+    var pin = clientsPin(), idle = btn.textContent;
+    if(!pin){ setStatus('The session ended. Unlock Clients again.', true); return; }
+    btn.disabled = true; btn.textContent = 'Getting it…'; setStatus('Getting the plan change paper…');
+    fetch(scriptUrl('action=addendum&pin=' + encodeURIComponent(pin) + '&id=' + encodeURIComponent(c.id) + '&n=' + h.n)).then(function(r){ return r.json(); }).then(function(j){
+      if(!(j && j.ok && j.pdf)){ setStatus(j && j.error === 'denied' ? 'The session ended. Unlock Clients again.' : 'The paper was not found in the sheet.', true); return; }
+      var nm = (c.client || 'client').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'client';
+      var name = 'Plan-change-' + nm + '-' + h.from + '.pdf';
+      return deliver(b64ToBlob(j.pdf, 'application/pdf'), name).then(function(){ setStatus('Downloaded: ' + name); });
+    }).catch(function(err){
+      setStatus(err && err.code === 'declined' ? 'Download cancelled.' : 'Could not get it. Check your internet and try again.', !(err && err.code === 'declined'));
+    }).then(function(){ btn.disabled = false; btn.textContent = idle; });
+  }
+
+  /* the one-page paper that goes with a plan change */
+  function parseSvc(str){
+    var s = String(str || '').trim(), m = /\((.*)\)/.exec(s);
+    if(/^yes/i.test(s)) return {inc:'Yes', count: m ? m[1] : ''};
+    if(/^no/i.test(s)) return {inc:'No', count:''};
+    return {inc:'', count:''};
+  }
+  function buildAddendumEl(c, oldPlan, newPlan){
+    var INK = '#15261e', MUTED = '#5d6e64', G = '#1f6f4a', SOFT = '#e6f0ea', LINE = '#dde4de';
+    var SG = "font-family:'Space Grotesk',sans-serif;";
+    var root = el('div', 'width:794px;height:1120px;box-sizing:border-box;padding:42px 50px 34px;background:#ffffff;color:' + INK + ';font-family:Inter,sans-serif;display:flex;flex-direction:column;gap:14px;overflow:hidden');
+    var top = el('div', 'display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:2px solid ' + INK);
+    var left = el('div', 'display:flex;flex-direction:column;gap:4px');
+    left.appendChild(el('div', SG + 'font-weight:700;font-size:18px;letter-spacing:0.05em;text-transform:uppercase', 'Jatayu Digital Solutions'));
+    left.appendChild(el('div', 'font-size:12px;color:' + MUTED, 'jatayucreation@gmail.com  ·  +91-8859924995'));
+    top.appendChild(left);
+    top.appendChild(el('div', 'background:' + SOFT + ';color:#14442f;border:1px solid ' + G + ';border-radius:6px;padding:6px 12px;' + SG + 'font-weight:700;font-size:13px;letter-spacing:0.08em;white-space:nowrap', 'PLAN CHANGE ADDENDUM'));
+    root.appendChild(top);
+    root.appendChild(el('div', 'font-size:13.5px;line-height:1.55', 'This addendum changes the plan in the Service Level Agreement between Jatayu Digital Solutions (“Service Provider”) and ' + (c.client || 'the Client') + ' (“Client”), which started on ' + (fmtDay(c.start) || '—') + '.'));
+
+    var tbl = document.createElement('table');
+    tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:14px';
+    var hr = tbl.createTHead().insertRow();
+    ['', 'Earlier plan', 'New plan'].forEach(function(x, i){
+      var th = document.createElement('th'); th.textContent = x;
+      th.style.cssText = 'text-align:left;padding:8px 10px;background:' + SOFT + ';border:1px solid ' + LINE + ';font-weight:600' + (i === 2 ? ';color:#14442f' : '');
+      hr.appendChild(th);
+    });
+    var body = tbl.createTBody();
+    [['Plan', oldPlan.pkg, newPlan.pkg], ['Monthly fee', '₹ ' + oldPlan.fee, '₹ ' + newPlan.fee], ['Applies', 'Until ' + fmtDay(addDays(newPlan.from, -1)), 'From ' + fmtDay(newPlan.from)]].forEach(function(r){
+      var tr = body.insertRow();
+      r.forEach(function(v, i){
+        var td = tr.insertCell(); td.textContent = v;
+        td.style.cssText = 'padding:8px 10px;border:1px solid ' + LINE + (i === 0 ? ';color:' + MUTED + ';width:22%' : ';font-weight:600');
+      });
+    });
+    root.appendChild(tbl);
+
+    root.appendChild(el('div', SG + 'font-weight:700;font-size:15px;margin-top:4px', 'Services in the new plan'));
+    var st = document.createElement('table');
+    st.style.cssText = 'width:100%;border-collapse:collapse;font-size:12.5px';
+    var sh = st.createTHead().insertRow();
+    ['Service', 'Included?', 'Count / month', 'Delivery'].forEach(function(x){
+      var th = document.createElement('th'); th.textContent = x;
+      th.style.cssText = 'text-align:left;padding:6px 8px;background:' + SOFT + ';border:1px solid ' + LINE + ';font-weight:600';
+      sh.appendChild(th);
+    });
+    var sb = st.createTBody();
+    SERVICES.forEach(function(s, i){
+      var v = parseSvc(newPlan.services && newPlan.services[i]), off = v.inc === 'No';
+      var tr = sb.insertRow();
+      var delivery = s.delivery.replace('reply within ____ working hours', 'reply time: Not Applicable');
+      [s.name, v.inc || '—', off ? 'Not included' : (v.count || '—'), off ? 'Not included' : delivery].forEach(function(x, k){
+        var td = tr.insertCell(); td.textContent = x;
+        td.style.cssText = 'padding:6px 8px;border:1px solid ' + LINE + (k === 0 ? ';font-weight:600' : '') + (off && k > 1 ? ';color:#8a948d;background:#f3f4f2' : '');
+      });
+    });
+    root.appendChild(st);
+
+    var terms = el('div', 'display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.5;margin-top:4px');
+    [ 'The cycle that is already paid stays on the earlier plan. No refund or extra charge applies to it.',
+      'The new fee and the new services apply from ' + fmtDay(newPlan.from) + ', the start of the next payment cycle.',
+      'All other terms of the Service Level Agreement stay the same.'
+    ].forEach(function(x){ terms.appendChild(el('div', '', '•  ' + x)); });
+    root.appendChild(terms);
+
+    var sig = el('div', 'margin-top:auto;display:flex;justify-content:space-between;gap:30px;align-items:flex-end');
+    var cl = el('div', 'flex:1;display:flex;flex-direction:column;gap:6px;font-size:12.5px');
+    cl.appendChild(el('div', 'height:50px'));
+    cl.appendChild(el('div', 'border-top:1px solid ' + INK + ';padding-top:5px;font-weight:600', 'Client: ' + (c.client || '')));
+    cl.appendChild(el('div', 'color:' + MUTED, 'Signature and date (optional)'));
+    var pr = el('div', 'flex:1;display:flex;flex-direction:column;gap:6px;font-size:12.5px;text-align:left');
+    if(sigDefault()){
+      var im = document.createElement('img'); im.src = sigDefault(); im.alt = 'Authorised signature';
+      im.style.cssText = 'height:50px;width:auto;max-width:200px;object-fit:contain;align-self:flex-start';
+      pr.appendChild(im);
+    } else pr.appendChild(el('div', 'height:50px'));
+    pr.appendChild(el('div', 'border-top:1px solid ' + INK + ';padding-top:5px;font-weight:600', 'For Jatayu Digital Solutions'));
+    pr.appendChild(el('div', 'color:' + MUTED, 'Authorised signatory · ' + fmtDay(todayYmd())));
+    sig.appendChild(cl); sig.appendChild(pr);
+    root.appendChild(sig);
+    root.appendChild(el('div', 'font-size:11px;color:' + MUTED + ';text-align:center;padding-top:8px;border-top:1px solid ' + LINE, '© ' + new Date().getFullYear() + ' Jatayu Digital Solutions. All rights reserved.'));
+    return root;
+  }
+  function sigDefault(){ return DEFAULT_SIG; }
+  function addendumBlob(c, oldPlan, newPlan){
+    var host = el('div', 'position:fixed;left:-10000px;top:0;width:794px;background:#ffffff');
+    var wrap = el('div', 'width:794px;height:1120px;background:#ffffff');
+    wrap.appendChild(buildAddendumEl(c, oldPlan, newPlan));
+    host.appendChild(wrap); document.body.appendChild(host);
+    var opt = {margin:0, image:{type:'jpeg', quality:0.9}, html2canvas:{scale:1.8, useCORS:true, backgroundColor:'#ffffff', windowWidth:794, scrollX:0, scrollY:0}, jsPDF:{unit:'mm', format:'a4', orientation:'portrait'}};
+    var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    return ready.then(function(){ return h2p(wrap, opt).outputPdf('blob'); }).then(
+      function(b){ document.body.removeChild(host); return b; },
+      function(e){ document.body.removeChild(host); throw e; });
+  }
+  /* make the paper and keep it in the sheet (once for each change) */
+  function makeAddendum(c, oldPlan, newPlan, btn){
+    var pin = clientsPin();
+    if(!pin){ setStatus('The session ended. Unlock Clients again.', true); return Promise.resolve(false); }
+    if(typeof window.html2pdf !== 'function'){ setStatus('The PDF tool did not load. Check your internet and reload the page.', true); return Promise.resolve(false); }
+    var idle = btn ? btn.textContent : ''; if(btn){ btn.disabled = true; btn.textContent = 'Saving…'; }
+    setStatus('Making the plan change paper…');
+    return addendumBlob(c, oldPlan, newPlan).then(blobToBase64).then(function(b64){
+      return postReadable({action:'addendumFile', pin:pin, id:c.id, n:newPlan.n, pdf:b64});
+    }).then(function(res){
+      var ok = res.readable ? (res.text === 'ok' || res.text === 'exists') : true;
+      if(!ok) setStatus('The paper was not saved (' + (res.text || 'no answer') + '). Tap Save paper to try again.', true);
+      return ok;
+    }, function(){ setStatus('Could not save the paper. Check your internet and tap Save paper again.', true); return false; })
+    .then(function(ok){ if(btn){ btn.disabled = false; btn.textContent = idle; } return ok; });
+  }
+
+  /* the change plan screen */
+  var pcClient = null, pcArmed = false;
+  function pcFeeFor(plan){ return plan === 'Custom' ? '' : cleanAmount(PACKAGES[plan] || ''); }
+  function pcServiceStrings(plan, c){
+    if(plan === 'Custom' || !PLANS[plan]) return (planOn(c, c.next || c.start || todayYmd()).services || c.services || []).slice(0, 7);
+    return SERVICES.map(function(s, i){ return i < 6 ? serviceCell({inc: PLANS[plan][i][0], count: PLANS[plan][i][1]}) : 'No'; });
+  }
+  function pcRender(){
+    var plan = $('pcPlan').value, c = pcClient, box = $('pcServices'); clear(box);
+    $('pcCustomWrap').hidden = plan !== 'Custom';
+    var sv = pcServiceStrings(plan, c);
+    SERVICES.forEach(function(s, i){ kv(box, s.name, sv[i] || '—'); });
+    $('pcNote').textContent = plan === 'Custom' ? 'For a custom plan the services stay as they are now. Change them in the sheet if needed.' : 'The services come from the plan. The fee is filled in, and you can change it.';
+    pcArmed = false; $('pcConfirm').textContent = 'Change plan';
+  }
+  function showPlanChange(c){
+    pcClient = c;
+    var eff = c.next || c.start || todayYmd(), cur = planOn(c, eff);
+    $('pcFor').textContent = c.client || '';
+    var box = $('pcCurrent'); clear(box);
+    kv(box, 'Plan', cur.pkg); kv(box, 'Monthly fee', '₹ ' + cur.fee); kv(box, 'The new plan starts on', fmtDay(eff) + ' (the next payment)');
+    var sel = $('pcPlan'); clear(sel);
+    ['Basic', 'Standard', 'Growth', 'Pro', 'Advance', 'Custom'].forEach(function(p){
+      var o = document.createElement('option'); o.value = p; o.textContent = p === 'Custom' ? 'Custom (type below)' : p;
+      if(p === cur.pkg){ o.textContent += ' (now)'; }
+      sel.appendChild(o);
+    });
+    var first = ['Basic', 'Standard', 'Growth', 'Pro', 'Advance'].filter(function(p){ return p !== cur.pkg; })[0];
+    sel.value = first;
+    $('pcFee').value = pcFeeFor(first); $('pcCustom').value = '';
+    pcRender();
+    go('viewPlanChange', 'Change plan');
+    $('pcHead').focus();
+  }
+  $('pcPlan').addEventListener('change', function(){ $('pcFee').value = pcFeeFor($('pcPlan').value); pcRender(); });
+  ['pcFee', 'pcCustom'].forEach(function(id){ $(id).addEventListener('input', function(){ pcArmed = false; $('pcConfirm').textContent = 'Change plan'; }); });
+  $('pcCancel').addEventListener('click', function(){ if(pcClient) showClient(pcClient.id); });
+  $('pcConfirm').addEventListener('click', function(){
+    var c = pcClient, plan = $('pcPlan').value, name = plan === 'Custom' ? $('pcCustom').value.trim() : plan, fee = $('pcFee').value.trim();
+    if(!c) return;
+    if(!name){ setStatus('Type the custom plan name.', true); return; }
+    if(!numAmount(fee)){ setStatus('Type the new monthly fee.', true); return; }
+    if(!pcArmed){ pcArmed = true; $('pcConfirm').textContent = 'Tap again to confirm'; setStatus('Tap again to confirm. The new plan starts with the next payment.'); return; }
+    var pin = clientsPin(); if(!pin){ setStatus('The session ended. Unlock Clients again.', true); return; }
+    var btn = $('pcConfirm'); btn.disabled = true; setStatus('Changing the plan…');
+    var svc = pcServiceStrings(plan, c).join('|');
+    var oldPlan = planOn(c, c.next || c.start || todayYmd());
+    fetch(scriptUrl('action=changeplan&pin=' + encodeURIComponent(pin) + '&id=' + encodeURIComponent(c.id) + '&plan=' + encodeURIComponent(name) + '&fee=' + encodeURIComponent(fee) + '&svc=' + encodeURIComponent(svc))).then(function(r){ return r.json(); }).then(function(j){
+      if(!(j && j.ok)){ setStatus(j && j.error === 'denied' ? 'The session ended. Unlock Clients again.' : 'The plan could not be changed (' + ((j && j.error) || 'no answer') + ').', true); return; }
+      var newPlan = {n:j.n, from:j.effective, pkg:name, fee:fee, services:svc.split('|'), prev:oldPlan.pkg, hasAddendum:false};
+      return makeAddendum(c, oldPlan, newPlan, null).then(function(saved){
+        return loadClients(pin).then(function(list){
+          clients = list; showClient(c.id);
+          setStatus(saved ? 'Done. ' + name + ' starts on ' + fmtDay(j.effective) + '. The plan change paper is saved under Plan history.' : 'The plan is changed from ' + fmtDay(j.effective) + ', but the paper was not saved. Tap Save paper under Plan history.', !saved);
+        });
+      });
+    }, function(){ setStatus('Could not reach the sheet. Check your internet and try again.', true); })
+    .then(function(){ btn.disabled = false; pcArmed = false; btn.textContent = 'Change plan'; });
+  });
+  $('pcOpen').addEventListener('click', function(){
+    var c = clients.filter(function(x){ return x.id === openId; })[0];
+    if(c) showPlanChange(c);
+  });
+
   function renderStatement(c){
     var box = $('dStatement'); clear(box);
     var rx = /^\d{4}-\d{2}-\d{2}$/;
@@ -24836,7 +25433,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     var today = todayYmd();
     $('payFrom').value = ps; $('payTo').value = pe; payToTouched = true;
     $('payDate').value = ps <= today ? ps : today;
-    $('payAmount').value = cleanAmount(c.fee);
+    $('payAmount').value = cleanAmount(planOn(c, ps).fee);
     hidePayConfirm(); updatePeriodHint(); clientUpi.refresh();
     setTab(2);
     setStatus('The box below now has the dates for ' + fmtDay(ps) + ' to ' + fmtDay(pe) + '. Change the payment date and amount if needed, then tap Record payment.');
@@ -24844,13 +25441,31 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     if(card.scrollIntoView) card.scrollIntoView({block:'start'});
     $('payAmount').focus();
   }
+  function makeCode(c, btn, doneText){
+    var pin = clientsPin();
+    if(!pin){ setStatus('The session ended. Go back and unlock Clients again.', true); return; }
+    btn.disabled = true; setStatus('Making the code…');
+    fetch(scriptUrl('action=makecode&pin=' + encodeURIComponent(pin) + '&id=' + encodeURIComponent(c.id))).then(function(r){ return r.json(); }).then(function(j){
+      if(j && j.ok && j.code){ c.customerCode = j.code; c.customerHasPassword = false; renderClient(c); setStatus(doneText); }
+      else setStatus(j && j.error === 'denied' ? 'The session ended. Unlock Clients again.' : 'Could not make the code. Try again.', true);
+    }, function(){ setStatus('Could not reach the sheet. Check your internet and try again.', true); })
+    .then(function(){ btn.disabled = false; });
+  }
+  /* the plan a client had on a given day, from the plan history */
+  function planOn(c, d){
+    var h = c && c.planHistory;
+    if(!h || !h.length) return {pkg:c ? c.pkg : '', fee:c ? c.fee : '', services:(c && c.services) || [], from:(c && c.start) || ''};
+    var pick = h[0];
+    for(var i = 0; i < h.length; i++){ if(h[i].from && h[i].from <= d) pick = h[i]; }
+    return pick;
+  }
   function b64ToBlob(b64, type){
     var bin = atob(b64), n = bin.length, bytes = new Uint8Array(n);
     for(var i = 0; i < n; i++) bytes[i] = bin.charCodeAt(i);
     return new Blob([bytes], {type:type});
   }
   function agreementBlob(c){
-    var cfg = getCfg(), pin = getPin();
+    var cfg = getCfg(), pin = clientsPin();
     if(!pin) return Promise.reject({reason:'pin'});
     var url = cfg.url + (cfg.url.indexOf('?') > -1 ? '&' : '?') + 'action=agreement&id=' + encodeURIComponent(c.id) + '&pin=' + encodeURIComponent(pin);
     return fetch(url).then(function(r){ return r.json(); }).then(function(j){
@@ -24887,6 +25502,42 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   function renderClient(c){
     $('dName').textContent = c.client || 'Unnamed client';
     var st = $('dStatus'); clear(st); st.appendChild(badge(statusOf(c)));
+    var cu = $('dCustomer'); clear(cu);
+    function cbtn(box, label, primary, fn){ var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (primary ? ' primary' : ''); b.textContent = label; b.addEventListener('click', function(){ fn(b); }); box.appendChild(b); return b; }
+    if(c.customerHasPassword){
+      kv(cu, 'Mobile number', c.contact); kv(cu, 'Login', 'Own password set');
+      var hp = document.createElement('p'); hp.className = 'hint'; hp.style.marginTop = '8px';
+      hp.textContent = 'The customer chose their own password. You cannot see it. If they forget it, make a new code: the old password stops and they choose a new one.';
+      cu.appendChild(hp);
+      var rb2 = document.createElement('div'); rb2.className = 'actions'; rb2.style.marginTop = '8px';
+      var armed = false;
+      cbtn(rb2, 'Reset password', false, function(b){
+        if(!armed){ armed = true; b.textContent = 'Tap again to reset'; setTimeout(function(){ armed = false; b.textContent = 'Reset password'; }, 4000); return; }
+        makeCode(c, b, 'The old password no longer works. Send the new code to the customer; they will choose a new password.');
+      });
+      cu.appendChild(rb2);
+    } else if(c.customerCode){
+      kv(cu, 'Mobile number', c.contact); kv(cu, 'Access code', c.customerCode);
+      var hw = document.createElement('p'); hw.className = 'hint'; hw.style.marginTop = '8px';
+      hw.textContent = 'The customer has not set a password yet. They use this code once, then choose their own password.';
+      cu.appendChild(hw);
+      var cb = document.createElement('div'); cb.className = 'actions'; cb.style.marginTop = '8px';
+      cbtn(cb, 'Send on WhatsApp', true, function(){
+        var digits = String(c.contact || '').replace(/\D/g, ''), phone = digits.length === 10 ? '91' + digits : '';
+        var link = location.origin + location.pathname + '#customer';
+        var msg = 'Namaste ' + (c.client || '') + ',\nYour Jatayu Digital Solutions customer page is ready: ' + link + '\nMobile number: ' + c.contact + '\nAccess code (for the first time): ' + c.customerCode + '\nOpen the link, type your mobile number and this code, then choose your own password.\nThere you can see your plan, payments, receipts and agreement.';
+        window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+        setStatus('WhatsApp opened with the message.');
+      });
+      cbtn(cb, 'Copy code', false, function(){ copyText(c.customerCode).then(function(ok){ setStatus(ok ? 'Code copied.' : 'Could not copy on this device.', !ok); }); });
+      cbtn(cb, 'New code', false, function(b){ makeCode(c, b, 'A new code is ready. The old code no longer works. Send the new one to the customer.'); });
+      cu.appendChild(cb);
+    } else {
+      var h0 = document.createElement('p'); h0.className = 'hint'; h0.textContent = 'This client has no access code yet.'; cu.appendChild(h0);
+      var mb = document.createElement('button'); mb.type = 'button'; mb.className = 'btn small primary'; mb.textContent = 'Make access code';
+      mb.addEventListener('click', function(){ makeCode(c, mb, 'The access code is ready. Send it to the customer.'); });
+      cu.appendChild(mb);
+    }
     var ag = $('dAgreement'); clear(ag);
     if(c.agreement){
       var btns = document.createElement('div'); btns.className = 'actions';
@@ -24904,8 +25555,11 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       ag.appendChild(h2);
     }
     var plan = $('dPlan'); clear(plan);
-    kv(plan, 'Package', c.pkg);
-    kv(plan, 'Monthly fee', c.fee ? '₹ ' + c.fee : '');
+    var today0 = todayYmd(), cur = planOn(c, today0);
+    kv(plan, 'Package', cur.pkg);
+    kv(plan, 'Monthly fee', cur.fee ? '₹ ' + cur.fee : '');
+    var waiting = (c.planHistory || []).filter(function(h){ return h.from && h.from > today0; }).pop();
+    if(waiting) kv(plan, 'Plan change waiting', waiting.pkg + ', ₹' + waiting.fee + ', from ' + fmtDay(waiting.from));
     kv(plan, 'Plan activation date', fmtDay(c.start));
     kv(plan, 'Months paid', c.months === '' ? '' : String(c.months));
     kv(plan, 'Paid till', fmtDay(c.till));
@@ -24917,7 +25571,8 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     kv(cl, 'Business type', c.biz);
     kv(cl, 'Contact number', c.contact);
     var sv = $('dServices'); clear(sv);
-    SERVICES.forEach(function(s, i){ kv(sv, s.name, (c.services && c.services[i]) || '—'); });
+    var curSv = (cur.services && cur.services.length) ? cur.services : c.services;
+    SERVICES.forEach(function(s, i){ kv(sv, s.name, (curSv && curSv[i]) || '—'); });
     var tm = $('dTerms'); clear(tm);
     kv(tm, 'Notice period', c.notice ? c.notice + ' days' : '');
     kv(tm, 'Customer support reply time', c.hours);
@@ -24926,6 +25581,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     kv(tm, 'Last output', c.output);
     kv(tm, 'Record created', fmtStamp(c.created));
     kv(tm, 'Last updated', fmtStamp(c.updated));
+    renderPlanHistory(c);
     renderStatement(c);
     var stats = $('dStats'); clear(stats);
     [['Paid till', c.till ? fmtDay(c.till) : '—'], ['Next due', c.next ? fmtDay(c.next) : '—'], ['Months paid', c.months === '' ? '—' : String(c.months)]].forEach(function(s){
@@ -24963,18 +25619,40 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   $('clientsBtn').addEventListener('click', showClients);
   $('gotoClients').addEventListener('click', showClients);
   $('clientsBack').addEventListener('click', showHome);
-  $('clientsRefresh').addEventListener('click', function(){ var pin = getPin(); if(pin) fetchAndShow(pin); else showPinCard(''); });
-  $('clientsLock').addEventListener('click', function(){ setPin(''); showPinCard('Locked. Type the PIN to open the list again.'); });
+  $('clientsRefresh').addEventListener('click', function(){ var pin = clientsPin(); if(pin) fetchAndShow(pin); else requireOwner(showClients); });
+  $('gateBack').addEventListener('click', function(){ ownerNext = null; showHome(); });
+  function gateOpen(){
+    var pin = $('gatePin').value.trim(), code = $('gateCode').value.trim();
+    if(!pin){ setStatus('Type the PIN.', true); return; }
+    var btn = $('gateOk'); btn.disabled = true; setStatus('Checking…');
+    checkPinRemote(pin, code, adminMobileMem, 'clients').then(function(j){
+      if(j && j.ok){
+        clientsTok = j.token || pin;
+        var n = ownerNext; ownerNext = null;
+        if(n) n(); else showClients();
+        return;
+      }
+      if(j && j.error === 'code'){ totpOn = true; showCodeFields(); }
+      setStatus(signInMessage(j, !!code), true);
+    }, function(){ setStatus('Could not check. Check your internet and try again.', true); })
+    .then(function(){ btn.disabled = false; $('gatePin').value = ''; $('gateCode').value = ''; });
+  }
+  $('gateOk').addEventListener('click', gateOpen);
+  ['gatePin', 'gateCode'].forEach(function(id){ $(id).addEventListener('keydown', function(e){ if(e.key === 'Enter') gateOpen(); }); });
+  $('clientsLock').addEventListener('click', function(){ setPin(''); showWelcome(); setStatus('You are logged out.'); });
+  $('adminLoginBack').addEventListener('click', function(){ afterAdmin = null; wantClients = false; showWelcome(); });
   function signInClients(){
-    var pin = $('pinInput').value.trim(), code = $('codeInput').value.trim();
+    var mobile = cleanPhone($('adminMobile').value), pin = $('pinInput').value.trim(), code = $('codeInput').value.trim();
+    $('adminMobile').value = mobile;
+    if(mobile.length !== 10){ setStatus('Type your 10-digit registered mobile number.', true); return; }
     if(!pin){ setStatus('Type the PIN.', true); return; }
     var btn = $('pinUnlock'); btn.disabled = true; setStatus('Checking…');
-    checkPinRemote(pin, code).then(function(j){
+    checkPinRemote(pin, code, mobile, wantClients ? 'clients' : '').then(function(j){
       if(j && j.ok){
         setPin(j.token || pin);
-        if(j.totp === false) return startTotpSetup();      /* signed in with the PIN only: now switch the authenticator on */
+        if(j.totp === false){ pendingMobile = mobile; return startTotpSetup(); }      /* signed in with the PIN only: now switch the authenticator on */
         totpOn = j.totp === true ? true : totpOn;
-        return fetchAndShow(j.token || pin);
+        return adminLoggedIn(j.token || pin, mobile);
       }
       if(j && j.error === 'code') { totpOn = true; showCodeFields(); }
       setStatus(signInMessage(j, !!code), true);
@@ -24983,6 +25661,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   }
   $('pinUnlock').addEventListener('click', signInClients);
   $('codeInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ $('pinUnlock').click(); } });
+  $('adminMobile').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ $('pinUnlock').click(); } });
 
   /* switching the authenticator on, once: scan the QR, then prove it with the first code */
   function startTotpSetup(){
@@ -25005,7 +25684,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     if(!/^\d{6}$/.test(code.replace(/\s/g, ''))){ setStatus('Type the 6-digit code from the app.', true); return; }
     var btn = $('totpConfirm'); btn.disabled = true; setStatus('Checking…');
     fetch(scriptUrl('action=totpconfirm&pin=' + encodeURIComponent(getPin()) + '&code=' + encodeURIComponent(code.replace(/\s/g, '')))).then(function(r){ return r.json(); }).then(function(j){
-      if(j && j.ok){ totpOn = true; showCodeFields(); $('totpBox').hidden = true; setStatus('Authenticator is on. From now on you need the PIN and the code.'); return fetchAndShow(getPin()); }
+      if(j && j.ok){ totpOn = true; showCodeFields(); $('totpBox').hidden = true; setStatus('Authenticator is on. From now on you need the mobile number, the PIN and the code.'); return adminLoggedIn(getPin(), pendingMobile); }
       setStatus(j && j.error === 'start' ? 'Start again: go back and unlock.' : 'That code is not right. Wait for a new code and try again.', true);
     }, function(){ setStatus('Could not reach the sheet. Check your internet and try again.', true); })
     .then(function(){ btn.disabled = false; });
@@ -25030,7 +25709,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     $('pinMain').hidden = true; $('forgotBox').hidden = false;
     $('forgot1').hidden = step !== 1; $('forgot2').hidden = step !== 2;
   }
-  $('forgotLink').addEventListener('click', function(){ showForgot(1); setStatus(''); $('forgotMobile').focus(); });
+  $('forgotLink').addEventListener('click', function(){ showForgot(1); setStatus(''); if(!$('forgotMobile').value) $('forgotMobile').value = cleanPhone($('adminMobile').value); $('forgotMobile').focus(); });
   ['forgotCancel1', 'forgotCancel2'].forEach(function(id){ $(id).addEventListener('click', function(){ showPinCard(''); $('pinInput').focus(); }); });
   $('forgotSend').addEventListener('click', function(){
     var mobile = cleanPhone($('forgotMobile').value);
@@ -25163,7 +25842,8 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       head.appendChild(th);
     });
     var row = tbl.createTBody().insertRow();
-    var cells = ['Social media services' + (c.pkg ? ' — ' + c.pkg + ' plan' : '') + ' (monthly)',
+    var planName = c.planHistory && p.from ? planOn(c, p.from).pkg : c.pkg;
+    var cells = ['Social media services' + (planName ? ' — ' + planName + ' plan' : '') + ' (monthly)',
                  fmtDay(p.from) + ' to\n' + fmtDay(p.to),
                  '₹ ' + p.amount];
     cells.forEach(function(v, i){
@@ -25414,7 +26094,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   /* the client page: the amount and period come from the "Record a payment" box */
   var clientUpi = makeUpi('cu', function(){
     var c = clients.filter(function(x){ return x.id === openId; })[0];
-    return c ? {client:c, amount:$('payAmount').value, from:$('payFrom').value, to:$('payTo').value} : null;
+    return c ? {client:Object.assign({}, c, {pkg: planOn(c, $('payFrom').value || todayYmd()).pkg}), amount:$('payAmount').value, from:$('payFrom').value, to:$('payTo').value} : null;
   });
   ['payAmount','payFrom','payTo'].forEach(function(id){ $(id).addEventListener('input', function(){ clientUpi.refresh(); }); });
 
@@ -25430,6 +26110,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   });
   ['firstAmount','start'].forEach(function(id){ $(id).addEventListener('input', function(){ slaUpi.refresh(); }); });
 
+  /* the customer page: the amount and period of the next payment */
+  var custUpi = makeUpi('cp', function(){ return custCtx; });
+
   /* ----- record a payment ----- */
   function hidePayConfirm(){ var box = $('payConfirm'); box.hidden = true; clear(box); }
   ['payDate','payFrom','payTo','payAmount','payNote'].forEach(function(id){ $(id).addEventListener('input', hidePayConfirm); });
@@ -25438,7 +26121,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     if(!c) return;
     var date = $('payDate').value, from = $('payFrom').value, to = $('payTo').value, amount = $('payAmount').value.trim();
     var rx = /^\d{4}-\d{2}-\d{2}$/;
-    if(!getPin()){ setStatus('The PIN is missing. Go back and unlock the list again.', true); return; }
+    if(!clientsPin()){ setStatus('The PIN is missing. Go back and unlock the list again.', true); return; }
     if(!rx.test(date)){ setStatus('Choose the date the payment was received.', true); return; }
     if(date > todayYmd()){ setStatus('The payment date cannot be in the future.', true); return; }
     if(!rx.test(from) || !rx.test(to)){ setStatus('Choose the period this payment is for.', true); return; }
@@ -25477,7 +26160,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   });
 
   function sendPayment(c, pay){
-    var pin = getPin(), cfg = getCfg(), btn = $('paySend');
+    var pin = clientsPin(), cfg = getCfg(), btn = $('paySend');
     var receipt = newReceiptNo(pay.date);
     var item = {pin:pin, action:'payment', id:c.id, date:pay.date, from:pay.from, to:pay.to, amount:pay.amount, note:pay.note, receipt:receipt};
     hidePayConfirm(); btn.disabled = true; setStatus('Sending…');
@@ -25512,7 +26195,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
     go('viewSheet', 'Google Sheet log');
     $('sheetHead').focus();
   }
-  $('sheetBtn').addEventListener('click', showSheet);
+  $('sheetBtn').addEventListener('click', function(){ requireOwner(showSheet); });
   $('sheetBack').addEventListener('click', showHome);
   $('copyScript').addEventListener('click', function(){
     copyText(scriptWithSecret()).then(function(ok){
@@ -25582,9 +26265,10 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   renderDrafts();
   var fromLink = SHEET_ENABLED && readSetupLink();
   renderSheetLine();
-  if(resume){ showForm(); } else { showHome(); }
+  if(resume){ requireAdmin(showForm); } else if(location.hash === '#customer'){ showCustLogin(); } else { showWelcome(); }
+  window.addEventListener('hashchange', function(){ if(location.hash === '#customer') showCustLogin(); });
   if(fromLink){ setStatus('Google Sheet connected from the setup link.'); }
-  if(SHEET_ENABLED && ADMIN && !fromLink){ if(location.hash === '#clients'){ showClients(); } else { showSheet(); } }
+  if(SHEET_ENABLED && ADMIN && !fromLink){ requireAdmin(function(){ if(location.hash === '#clients'){ showClients(); } else { requireOwner(showSheet); } }); }
   if(SHEET_ENABLED && connected()){ flushQueue().then(renderSheetLine); loadAuthInfo(); }
 
   $('printBtn').addEventListener('click', function(){ logToSheet('Print'); window.print(); });
