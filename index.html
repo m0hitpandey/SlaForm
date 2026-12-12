@@ -158,7 +158,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       <h2>Terms</h2>
       <div class="row2">
         <label class="f">Notice period (days)<input id="notice" type="text" inputmode="numeric" autocomplete="off"></label>
-        <label class="f">Support reply time (working hours)<input id="hours" type="text" inputmode="numeric" autocomplete="off"></label>
+        <label class="f">Support reply time (working hours)<input id="hours" type="text" autocomplete="off" placeholder="Hours, or Not Applicable"></label>
       </div>
     </div>
 
@@ -175,7 +175,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
         <button class="btn small" id="sigClientRemove" type="button" hidden>Remove client signature</button>
       </div>
       <div class="svc">
-        <div class="name">Service Provider — Jatayu Digital Solutions</div>
+        <div class="name">Service Provider</div>
         <label class="f">Authorised signatory<input id="signProvider" type="text" autocomplete="off"></label>
         <div class="row2">
           <label class="f">Date<input id="signProviderDate" type="date"></label>
@@ -263,7 +263,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
               <div style="color:#3d5247;display:flex;align-items:flex-end;gap:6px;white-space:nowrap">Signature: <span id="p-sigClient" style="display:inline-block;width:118px;height:34px;border-bottom:1px solid #3d5247;position:relative"></span> <span>Date: <span id="p-dateClient"></span></span></div>
             </div>
             <div style="display:flex;flex-direction:column;gap:12px;font-size:12px">
-              <div style="font-weight:600">Service Provider — Jatayu Digital Solutions</div>
+              <div style="font-weight:600">Service Provider</div>
               <div style="color:#3d5247">Authorised signatory: <span id="p-signProvider"></span></div>
               <div style="color:#3d5247;display:flex;align-items:flex-end;gap:6px;white-space:nowrap">Signature: <span id="p-sigProvider" style="display:inline-block;width:118px;height:34px;border-bottom:1px solid #3d5247;position:relative"></span> <span>Date: <span id="p-dateProvider"></span></span></div>
             </div>
@@ -313,6 +313,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
   function blankState(){
     var o = {};
     TEXT_KEYS.forEach(function(k){ o[k] = ''; });
+    o.notice = '15';
+    o.hours = 'Not Applicable';
+    o.signProvider = 'Jatayu Digital Solutions';
     o.rows = SERVICES.map(function(s){ return {inc:'', count:s.count, delivery:s.delivery}; });
     return o;
   }
@@ -473,7 +476,12 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:50
       var r = state.rows[i];
       var tr = document.createElement('tr');
       var delivery = r.delivery;
-      if(s.support && state.hours) delivery = delivery.replace('____', state.hours);
+      if(s.support && state.hours){
+        var hrs = state.hours.trim();
+        delivery = /^\d+$/.test(hrs)
+          ? delivery.replace('____', hrs)
+          : delivery.replace('reply within ____ working hours', 'reply time: ' + hrs);
+      }
       tr.appendChild(cell('th', s.name, 'row'));
       tr.appendChild(cell('td', incText(r.inc)));
       tr.appendChild(cell('td', r.count || '\u00a0'));
