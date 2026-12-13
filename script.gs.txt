@@ -26,7 +26,7 @@ var TEST_MODE_UNTIL = '';
 var TEST_MODE_OFFSET = '+05:30';        // the time zone of the time you type above. India is +05:30
 
 // The version of this script. The website shows it on the login page, so you can see that your new version is really the one running.
-var SCRIPT_VERSION = 'v27';
+var SCRIPT_VERSION = 'v29';
 
 // 2b) For "Forgot PIN" on the website: your own 10-digit mobile number, and the email that receives the reset code.
 var OWNER_MOBILE = 'CHANGE-THIS-MOBILE';
@@ -70,14 +70,16 @@ var HEAD = [
   'Agreement file (saved once)',       // AA the confirmed agreement PDF is kept in the "Agreement files" tab; this says when. Written once, never replaced
   'Agreement file rows (do not edit)', // AB where that PDF sits in the "Agreement files" tab
   'Customer access code',              // AC first-time code. It is cleared once the customer has set their own password
-  'Customer password (scrambled)'      // AD the customer's own password, kept only in scrambled form (hash). Never shown anywhere
+  'Customer password (scrambled)',     // AD the customer's own password, kept only in scrambled form (hash). Never shown anywhere
+  'Plan stopped (Cancelled / Paused)', // AE filled when the owner approves a customer's request to pause or cancel
+  'Pause ends on'                      // AF the day a paused plan starts again
 ];
 var PAY_HEAD = ['Payment date', 'Client / business', 'Amount (₹)', 'Period from', 'Period to', 'Note', 'Agreement ID', 'Receipt no.', 'Recorded on'];
 // Payments columns: A date, B client, C amount, D period from, E period to, F note, G agreement id, H receipt no, I recorded on
 
 // column numbers on the Agreements tab
 var C = { STATUS: 1, CREATED: 2, CLIENT: 3, BIZ: 4, CONTACT: 5, PKG: 6, FEE: 7, START: 8, MONTHS: 9, TILL: 10,
-          LASTPAY: 11, NEXT: 12, SVC: 13, NOTICE: 20, HOURS: 21, SIGNC: 22, SIGNP: 23, OUT: 24, UPD: 25, ID: 26, FILE: 27, FROWS: 28, CCODE: 29, CPASS: 30 };
+          LASTPAY: 11, NEXT: 12, SVC: 13, NOTICE: 20, HOURS: 21, SIGNC: 22, SIGNP: 23, OUT: 24, UPD: 25, ID: 26, FILE: 27, FROWS: 28, CCODE: 29, CPASS: 30, STOP: 31, RESUME: 32 };
 var FILES_TAB = 'Agreement files';
 var CHUNK = 45000;                       // a cell holds at most 50,000 characters
 
@@ -140,10 +142,10 @@ function doGet(e) {
   if (p.action === 'boot') {
     var tb = testModeStatus();
     return json({ ok: true, totp: totpEnabled(), testMode: !!tb.until, testUntil: tb.until, testNote: tb.note, version: SCRIPT_VERSION,
-                  scriptNow: Utilities.formatDate(new Date(), 'GMT' + TEST_MODE_OFFSET, 'yyyy-MM-dd HH:mm'), offers: readOffers() });
+                  scriptNow: Utilities.formatDate(new Date(), 'GMT' + TEST_MODE_OFFSET, 'yyyy-MM-dd HH:mm'), offers: readOffers(), catalog: readCatalog() });
   }
   // PIN (+ authenticator code) in, a session token out
-  if (p.action === 'login') return json(login(p.pin, p.code, p.mobile, p.scope));
+  if (p.action === 'login') return json(login(p.pin, p.code, p.mobile, p.scope, p.site));
   // Switching the authenticator on (needs a signed-in session): get the key, then confirm with the first code
   if (p.action === 'totpstart') return json(totpStart(p.pin));
   if (p.action === 'totpconfirm') return json(totpConfirm(p.pin, p.code));
@@ -205,6 +207,7 @@ function doPost(e) {
                : (d && d.action === 'addendumFile') ? saveAddendumFile(d)
                : (d && d.action === 'crequest') ? customerRequest(d)
                : (d && d.action === 'newrequest') ? newCustomerRequest(d)
+               : (d && d.action === 'setcatalog') ? setCatalog(d)
                : saveAgreement(d);
     console.log('RESULT: ' + result);
     return reply(result);
@@ -257,24 +260,7 @@ function saveAgreement(d) {
     ]]);
     sh.getRange(r, C.UPD).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');
 
-    // formulas
-    var H = letter(C.START) + r, I = letter(C.MONTHS) + r, J = letter(C.TILL) + r;
-    var idCell = idL + r;
-    var cnt = 'COUNTIF(' + PAY_NAME + '!$G$2:$G,' + idCell + ')';
-    // Paid till: end of the latest paid period. Blank until a first payment is recorded.
-    sh.getRange(r, C.TILL).setFormula(
-      '=IF(' + H + '="","",IF(' + cnt + '=0,"",MAXIFS(' + PAY_NAME + '!$E$2:$E,' + PAY_NAME + '!$G$2:$G,' + idCell + ')))'
-    ).setNumberFormat('dd mmm yyyy');
-    // whole months covered, worked out in days so that month-end start dates (31st, 30th) do not lose a month
-    sh.getRange(r, C.MONTHS).setFormula('=IF(' + H + '="","",IF(' + J + '="",0,ROUND((' + J + '+1-' + H + ')/30.4375,0)))');
-    sh.getRange(r, C.LASTPAY).setFormula(
-      '=IF(' + H + '="","",IF(' + cnt + '=0,"",MAXIFS(' + PAY_NAME + '!$A$2:$A,' + PAY_NAME + '!$G$2:$G,' + idCell + ')))'
-    ).setNumberFormat('dd mmm yyyy');
-    // Next payment due: the day after Paid till, or the activation date while nothing is paid yet
-    sh.getRange(r, C.NEXT).setFormula('=IF(' + H + '="","",IF(' + J + '="",' + H + ',' + J + '+1))').setNumberFormat('dd mmm yyyy');
-    sh.getRange(r, C.STATUS).setFormula(
-      '=IF(' + H + '="","No start date",IF(TODAY()<' + H + ',"Upcoming",IF(' + J + '="","Payment pending",IF(TODAY()<=' + J + ',"Active","Expired"))))'
-    );
+    setRowFormulas(sh, r);
 
     // the payment received together with the agreement becomes the first row in Payments
     if (d.firstPayment) saveFirstPayment(d, sh.getRange(r, C.CLIENT).getValue());
@@ -282,6 +268,26 @@ function saveAgreement(d) {
   } finally {
     try { lock.releaseLock(); } catch (x) {}
   }
+}
+
+// The five formulas of a row: Paid till, Months paid, Last payment, Next due and the Plan status.
+function setRowFormulas(sh, r) {
+  var H = letter(C.START) + r, I = letter(C.MONTHS) + r, J = letter(C.TILL) + r, X = letter(C.STOP) + r, Y = letter(C.RESUME) + r;
+  var idCell = letter(C.ID) + r;
+  var cnt = 'COUNTIF(' + PAY_NAME + '!$G$2:$G,' + idCell + ')';
+  // Paid till: end of the latest paid period. Blank until a first payment is recorded.
+  sh.getRange(r, C.TILL).setFormula('=IF(' + H + '="","",IF(' + cnt + '=0,"",MAXIFS(' + PAY_NAME + '!$E$2:$E,' + PAY_NAME + '!$G$2:$G,' + idCell + ')))').setNumberFormat('dd mmm yyyy');
+  // whole months covered, worked out in days so that month-end start dates (31st, 30th) do not lose a month
+  sh.getRange(r, C.MONTHS).setFormula('=IF(' + H + '="","",IF(' + J + '="",0,ROUND((' + J + '+1-' + H + ')/30.4375,0)))');
+  sh.getRange(r, C.LASTPAY).setFormula('=IF(' + H + '="","",IF(' + cnt + '=0,"",MAXIFS(' + PAY_NAME + '!$A$2:$A,' + PAY_NAME + '!$G$2:$G,' + idCell + ')))').setNumberFormat('dd mmm yyyy');
+  // Next payment due: the day after Paid till (the activation date while nothing is paid). Paused: the day it starts again. Cancelled: none.
+  sh.getRange(r, C.NEXT).setFormula('=IF(' + H + '="","",IF(' + X + '="Cancelled","",IF(' + J + '="",' + H + ',IF(AND(' + X + '="Paused",' + J + '+1<' + Y + '),' + Y + ',' + J + '+1))))').setNumberFormat('dd mmm yyyy');
+  sh.getRange(r, C.STATUS).setFormula('=IF(' + H + '="","No start date",IF(TODAY()<' + H + ',"Upcoming",IF(' + J + '="","Payment pending",IF(TODAY()<=' + J + ',"Active",IF(' + X + '="Cancelled","Cancelled",IF(AND(' + X + '="Paused",TODAY()<' + Y + '),"Paused","Expired"))))))');
+}
+// Rewrites the formulas of every row (used once after an update, so older rows know about Paused and Cancelled too)
+function refreshFormulas() {
+  var sh = getSheet(), last = sh.getLastRow();
+  for (var r = 2; r <= last; r++) if (String(sh.getRange(r, C.ID).getValue() || '')) setRowFormulas(sh, r);
 }
 
 /* ------------------------------------------------------------------ one payment */
@@ -330,6 +336,9 @@ function savePayment(d) {
     pay.getRange(nr, 1).setNumberFormat('dd mmm yyyy');
     pay.getRange(nr, 4, 1, 2).setNumberFormat('dd mmm yyyy');
     pay.getRange(nr, 9).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');
+    if (String(sh.getRange(r, C.STOP).getValue() || '') && to.getTime() >= new Date().getTime() - 86400000) {      // paid again: the plan is back
+      sh.getRange(r, C.STOP, 1, 2).setValues([['', '']]);
+    }
     return 'ok';
   } finally {
     try { lock.releaseLock(); } catch (x) {}
@@ -456,6 +465,17 @@ function readAgreementFile(id) {
 /* ------------------------------------------------------------------ plan changes */
 
 var PLAN_TAB = 'Plan changes';
+function getServiceSheet() {
+  var ss = getSpreadsheet();
+  var sh = ss.getSheetByName('Service orders');
+  if (!sh) {
+    sh = ss.insertSheet('Service orders');
+    sh.getRange(1, 1, 1, 10).setValues([['Order / receipt no.', 'Agreement ID', 'Client / business', 'Paid on', 'What was ordered', 'Amount (₹)', 'UTR / reference', 'Customer note', 'Approved on', 'Status']]).setFontWeight('bold').setBackground('#eaf2dc');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
 function getPlanSheet() {
   var ss = getSpreadsheet();
   var sh = ss.getSheetByName(PLAN_TAB);
@@ -569,30 +589,162 @@ var REQ_TAB = 'Customer requests';
 var PLAN_NAMES = ['Basic', 'Standard', 'Growth', 'Pro', 'Advance'];
 var DEFAULT_OFFERS = { Basic: 0, Standard: 20, Growth: 20, Pro: 20, Advance: 20 };   // % off the first month, until the owner changes them
 
-function readOffers() {
-  var out = {};
-  var saved = {};
-  try { saved = JSON.parse(PropertiesService.getScriptProperties().getProperty('OFFERS') || '{}'); } catch (e) { saved = {}; }
-  PLAN_NAMES.forEach(function (p) {
-    var v = Number(saved[p]);
-    out[p] = (isFinite(v) && v >= 0 && v <= 90) ? Math.round(v) : DEFAULT_OFFERS[p];
-  });
+/* ------------------------------------------------------------------ the catalog (tab "Catalog") */
+
+var CATALOG_TAB = 'Catalog';
+var SVC_NAMES = ['Posts', 'Reels', 'Stories', 'Photo shoot', 'Page handling', 'Customer support'];
+var DEFAULT_CATALOG = {
+  plans: [
+    { name: 'Basic', sub: 'Instagram only', fee: 2499, feeNote: '', svc: ['5', '5', '10', 'No', 'No', 'No'], lines: ['5 Reels', '5 Posts', '10 Stories'] },
+    { name: 'Standard', sub: 'Instagram + Facebook', fee: 3499, feeNote: '', svc: ['8', '8', '8', '1', 'No', 'No'], lines: ['8 Reels', '8 Posts & Stories', '1 Shoot'] },
+    { name: 'Growth', sub: 'Instagram + Facebook', fee: 4499, feeNote: '', svc: ['6', '6', '6', 'Yes', 'Ongoing', 'No'], lines: ['6 Reels with shoot', '6 Posts & Stories', 'Page growth and handling'] },
+    { name: 'Pro', sub: 'Instagram + Facebook', fee: 5499, feeNote: '', svc: ['12', '10', '12', '3', 'Ongoing', 'No'], lines: ['Page handling', '10 Reels', '12 Posts & Stories', '3 Shoots'] },
+    { name: 'Advance', sub: 'Instagram + Facebook + Customer Support', fee: 9999, feeNote: 'starting', svc: ['15', '12', '15', '4', 'Ongoing', 'Ongoing'], lines: ['Page handling', '12 Reels', '15 Posts & Stories', '4 Shoots', 'Customer support via Web, Google Business and WhatsApp Business'] }
+  ],
+  addons: [{ name: 'Per Poster', price: 99 }, { name: 'Per Reel Edit', price: 249 }, { name: 'Per Shoot', price: 299 }, { name: 'Logo Design', price: 499 }]
+};
+function svcCell(v) { v = String(v === undefined || v === null ? '' : v).trim(); if (!v || /^no$/i.test(v)) return 'No'; if (/^yes$/i.test(v)) return 'Yes'; return v.slice(0, 20); }
+var EXTRA_SLOTS = 3, ADDON_HEAD_ROW = 11;
+function getCatalogSheet() {
+  var ss = getSpreadsheet();
+  var sh = ss.getSheetByName(CATALOG_TAB);
+  if (!sh) {
+    sh = ss.insertSheet(CATALOG_TAB);
+    var saved = {};
+    try { saved = JSON.parse(PropertiesService.getScriptProperties().getProperty('OFFERS') || '{}'); } catch (e) { saved = {}; }   // keep the offers the owner already set
+    var offers = {};
+    DEFAULT_CATALOG.plans.forEach(function (d) { var v = Number(saved[d.name]); offers[d.name] = (isFinite(v) && v >= 0 && v <= 90) ? Math.round(v) : DEFAULT_OFFERS[d.name]; });
+    writeCatalogSheet(sh, DEFAULT_CATALOG, offers);
+  } else if (String(sh.getRange(8, 1).getValue() || '') === 'Add-on') {      // the first layout: add-ons started on row 8. Move them down to make room for your own plans.
+    var old = parseCatalogSheet(sh, 5, 9);
+    writeCatalogSheet(sh, { plans: old.plans, addons: old.addons }, old.offers);
+    CacheService.getScriptCache().remove('catalog_json');
+  }
+  return sh;
+}
+function writeCatalogSheet(sh, cat, offers) {
+  sh.clear();
+  sh.getRange(1, 1, 1, 12).setValues([['Plan', 'Subtitle', 'Monthly fee (₹)', 'Fee note', 'Posts', 'Reels', 'Stories', 'Photo shoot', 'Page handling', 'Customer support', 'First-month offer (%)', 'Brochure lines (separate with | )']]);
+  var rows = [], flag = cat.plans.filter(function (p) { return !p.extra; }), extra = cat.plans.filter(function (p) { return p.extra; });
+  flag.forEach(function (p) { rows.push(planRow(p, offers)); });
+  for (var i = 0; i < EXTRA_SLOTS; i++) rows.push(extra[i] ? planRow(extra[i], offers) : ['', '', '', '', '', '', '', '', '', '', '', '']);
+  sh.getRange(2, 1, rows.length, 12).setNumberFormat('@');
+  sh.getRange(2, 1, rows.length, 12).setValues(rows);
+  sh.getRange(2, 3, rows.length, 1).setNumberFormat('"₹"#,##0'); sh.getRange(2, 11, rows.length, 1).setNumberFormat('0');
+  sh.getRange(ADDON_HEAD_ROW, 1, 1, 2).setValues([['Add-on', 'Price (₹)']]);
+  var ad = cat.addons.slice(0, 10).map(function (a) { return [a.name, a.price]; });
+  if (ad.length) { sh.getRange(ADDON_HEAD_ROW + 1, 1, ad.length, 2).setValues(ad); sh.getRange(ADDON_HEAD_ROW + 1, 2, ad.length, 1).setNumberFormat('"₹"#,##0'); }
+  sh.getRange(24, 1).setValue('This tab is read by the website. You can change it here, or from the website: Admin > Catalog. Rows 2 to 6 are the five main plans (keep their names). Rows 7 to 9 are for your own plans: type a name to use one, clear it to remove it.');
+}
+function planRow(p, offers) { return [p.name, p.sub, p.fee, p.feeNote, p.svc[0], p.svc[1], p.svc[2], p.svc[3], p.svc[4], p.svc[5], offers[p.name] || 0, p.lines.join(' | ')]; }
+// reads the plan rows (main plans first, then your own) and the add-ons that start at addonRow
+function parseCatalogSheet(sh, nRows, addonRow) {
+  var plans = [], offers = {};
+  var vals = sh.getRange(2, 1, nRows, 12).getValues();
+  for (var i = 0; i < nRows; i++) {
+    var r = vals[i] || [], isExtra = i >= DEFAULT_CATALOG.plans.length;
+    var def = isExtra ? null : DEFAULT_CATALOG.plans[i];
+    var name = isExtra ? titleCase(String(r[0] || '').trim()).slice(0, 24) : def.name;
+    if (!name) continue;
+    if (isExtra && (DEFAULT_CATALOG.plans.some(function (d) { return d.name.toLowerCase() === name.toLowerCase(); }) || plans.some(function (p) { return p.name.toLowerCase() === name.toLowerCase(); }))) continue;
+    var fee = numAmt(r[2]);
+    if (isExtra && !(fee >= 1)) continue;                          // an own plan needs a price
+    var lines = String(r[11] || '').split('|').map(function (x) { return x.trim(); }).filter(function (x) { return x; }).slice(0, 8);
+    var svc = []; for (var k = 0; k < 6; k++) svc.push(svcCell(r[4 + k]));
+    var base = def || { sub: 'Instagram + Facebook', fee: fee, lines: [name] };
+    plans.push({ name: name, sub: String(r[1] || base.sub).slice(0, 60), fee: (fee >= 1 && fee <= 1000000) ? fee : base.fee, feeNote: String(r[3] || '').trim().slice(0, 20),
+                 svc: svc, lines: lines.length ? lines : base.lines, extra: isExtra, row: 2 + i });
+    var o = Number(r[10]); offers[name] = (isFinite(o) && o >= 0 && o <= 90) ? Math.round(o) : (def ? DEFAULT_OFFERS[name] : 0);
+  }
+  var addons = [], av = sh.getRange(addonRow, 1, 10, 2).getValues();
+  av.forEach(function (r) { var n = String(r[0] || '').trim(), p = numAmt(r[1]); if (n && p > 0) addons.push({ name: n.slice(0, 40), price: p }); });
+  return { plans: plans, addons: addons.length ? addons : DEFAULT_CATALOG.addons, offers: offers };
+}
+// plans, add-ons and offers, always in a safe form (a bad cell falls back to the standard value)
+function readCatalog() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('catalog_json');
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  var out = parseCatalogSheet(getCatalogSheet(), DEFAULT_CATALOG.plans.length + EXTRA_SLOTS, ADDON_HEAD_ROW + 1);
+  cache.put('catalog_json', JSON.stringify(out), 120);
   return out;
 }
+// the names of every plan that can be chosen: the five main ones and your own
+function planNames() { return readCatalog().plans.map(function (p) { return p.name; }); }
 
+// Owner only, with a fresh PIN and code
+function setCatalog(d) {
+  var chk = checkPin(d.pin, true, true);
+  if (!chk.ok) return chk.error;
+  var c = d.catalog || {};
+  var plans = [], offers = {};
+  function clean(p, def, isExtra) {
+    var fee = numAmt(p.fee);
+    if (!(fee >= 1 && fee <= 1000000)) return 'bad fee ' + p.name;
+    var svc = [];
+    for (var k = 0; k < 6; k++) { if (String((p.svc || [])[k] || '').length > 20) return 'bad service ' + p.name; svc.push(svcCell((p.svc || [])[k])); }
+    var lines = (p.lines || []).map(function (x) { return String(x || '').trim(); }).filter(function (x) { return x; });
+    if (lines.length > 8 || lines.some(function (x) { return x.length > 90; })) return 'bad lines ' + p.name;
+    var o = Number((c.offers || {})[p.name]);
+    if (!isFinite(o) || o < 0 || o > 90 || Math.round(o) !== o) return 'bad offer ' + p.name;
+    offers[p.name] = o;
+    plans.push({ name: p.name, sub: String(p.sub || '').trim().slice(0, 60) || (def ? def.sub : 'Instagram + Facebook'), fee: fee, feeNote: String(p.feeNote || '').trim().slice(0, 20), svc: svc, lines: lines.length ? lines : (def ? def.lines : [p.name]), extra: isExtra });
+    return '';
+  }
+  for (var i = 0; i < DEFAULT_CATALOG.plans.length; i++) {
+    var def = DEFAULT_CATALOG.plans[i], p = null;
+    (c.plans || []).forEach(function (x) { if (x && x.name === def.name && !x.extra) p = x; });
+    if (!p) return 'missing ' + def.name;
+    var err = clean(p, def, false);
+    if (err) return err;
+  }
+  var own = (c.plans || []).filter(function (x) { return x && x.extra; });
+  if (own.length > EXTRA_SLOTS) return 'too many plans';
+  for (var j = 0; j < own.length; j++) {
+    var nm = titleCase(String(own[j].name || '').trim());
+    if (!/^[A-Za-z0-9][A-Za-z0-9 &\-]{1,23}$/.test(nm)) return 'bad plan name';
+    if (nm.toLowerCase() === 'custom' || plans.some(function (q) { return q.name.toLowerCase() === nm.toLowerCase(); })) return 'duplicate plan name';
+    var o2 = JSON.parse(JSON.stringify(own[j])); o2.name = nm;
+    if (c.offers && c.offers[own[j].name] !== undefined) { c.offers[nm] = c.offers[own[j].name]; }
+    var err2 = clean(o2, null, true);
+    if (err2) return err2;
+  }
+  var addons = [];
+  (c.addons || []).slice(0, 10).forEach(function (a) { var n = titleCase(String((a && a.name) || '').trim()).slice(0, 40), pr = numAmt(a && a.price); if (n && pr > 0 && pr <= 1000000) addons.push({ name: n, price: pr }); });
+  if (!addons.length) return 'bad addons';
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    var sh = getCatalogSheet();
+    writeCatalogSheet(sh, { plans: plans, addons: addons }, offers);
+    PropertiesService.getScriptProperties().setProperty('OFFERS', JSON.stringify(offers));
+    CacheService.getScriptCache().remove('catalog_json');
+    note('The catalog was changed from the website');
+    return 'ok';
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+function readOffers() {
+  return readCatalog().offers;
+}
 // Owner only: set the first-month discount of every plan (0 means no offer)
 function setOffers(pin, raw) {
-  var chk = checkPin(pin, true);
+  var chk = checkPin(pin, true, true);
   if (!chk.ok) return { ok: false, error: chk.error };
   var given = {};
   try { given = JSON.parse(String(raw || '{}')); } catch (e) { return { ok: false, error: 'bad data' }; }
-  var out = {};
-  for (var i = 0; i < PLAN_NAMES.length; i++) {
-    var v = Number(given[PLAN_NAMES[i]]);
-    if (!isFinite(v) || v < 0 || v > 90 || Math.round(v) !== v) return { ok: false, error: 'bad ' + PLAN_NAMES[i] };
-    out[PLAN_NAMES[i]] = v;
+  var out = {}, plansNow = readCatalog().plans;
+  for (var i = 0; i < plansNow.length; i++) {
+    var v = Number(given[plansNow[i].name]);
+    if (!isFinite(v) || v < 0 || v > 90 || Math.round(v) !== v) return { ok: false, error: 'bad ' + plansNow[i].name };
+    out[plansNow[i].name] = v;
   }
   PropertiesService.getScriptProperties().setProperty('OFFERS', JSON.stringify(out));
+  var csh = getCatalogSheet();
+  plansNow.forEach(function (p) { csh.getRange(p.row, 11).setValue(out[p.name]); });
+  CacheService.getScriptCache().remove('catalog_json');
   note('First-month offers were changed: ' + JSON.stringify(out));
   return { ok: true, offers: out };
 }
@@ -606,7 +758,7 @@ function getReqSheet() {
     sh = ss.insertSheet(REQ_TAB);
     sh.setFrozenRows(1);
   }
-  var head = ['Request ID', 'Agreement ID', 'Requested on', 'Kind', 'Amount claimed', 'Paid on', 'UTR / reference', 'Months', 'Period from', 'Period to', 'Plan wanted', 'Fee of that plan', 'Customer note', 'Status', 'Decided on', 'Decision note', 'Receipt no.', 'Screenshot rows (do not edit)', 'New customer details (technical)', 'Password (scrambled)', 'Signature rows (do not edit)', 'Mobile', 'Customer name', 'Business type', 'Email'];
+  var head = ['Request ID', 'Agreement ID', 'Requested on', 'Kind', 'Amount claimed', 'Paid on', 'UTR / reference', 'Months', 'Period from', 'Period to', 'Plan wanted', 'Fee of that plan', 'Customer note', 'Status', 'Decided on', 'Decision note', 'Receipt no.', 'Screenshot rows (do not edit)', 'New customer details (technical)', 'Password (scrambled)', 'Signature rows (do not edit)', 'Mobile', 'Customer name', 'Business type', 'Email', 'Service items (technical)'];
   var have = sh.getLastColumn();
   if (have < head.length) sh.getRange(1, have + 1, 1, head.length - have).setValues([head.slice(have)]).setFontWeight('bold').setBackground('#eaf2dc');
   return sh;
@@ -625,7 +777,7 @@ function readRequests() {
   var sh = getReqSheet();
   var last = sh.getLastRow();
   if (last < 2) return [];
-  var rows = sh.getRange(2, 1, last - 1, 22).getValues();
+  var rows = sh.getRange(2, 1, last - 1, 26).getValues();
   var out = [];
   for (var i = 0; i < rows.length; i++) {
     var v = rows[i];
@@ -637,7 +789,7 @@ function readRequests() {
       amount: amtText(v[4]), paidOn: ymd(v[5]), utr: String(v[6] || ''), months: Number(v[7]) || 0, from: ymd(v[8]), to: ymd(v[9]),
       plan: String(v[10] || ''), planFee: String(v[11] || ''), note: String(v[12] || ''), status: String(v[13] || 'Pending'),
       decidedOn: v[14] instanceof Date ? v[14].getTime() : 0, decisionNote: String(v[15] || ''), receipt: String(v[16] || ''), hasProof: String(v[17] || '') !== '',
-      data: data, mobile: String(v[21] || ''), hasSig: String(v[20] || '') !== '', _pw: String(v[19] || '')
+      data: data, mobile: String(v[21] || ''), hasSig: String(v[20] || '') !== '', _pw: String(v[19] || ''), items: parseItems(v[25])
     });
   }
   return out;
@@ -652,9 +804,9 @@ function customerRequest(d) {
   if (n >= 6) return 'limit';                                   // 6 sent requests an hour per customer (typing mistakes do not count)
 
   var kind = String(d.kind || '');
-  if (kind !== 'payment' && kind !== 'plan') return 'bad kind';
+  if (kind !== 'payment' && kind !== 'plan' && kind !== 'service' && kind !== 'stop') return 'bad kind';
   var plan = String(d.plan || '').trim();
-  if (plan && PLAN_NAMES.indexOf(plan) < 0) return 'bad plan';
+  if (plan && kind !== 'stop' && planNames().indexOf(plan) < 0) return 'bad plan';
   var planFee = String(d.planFee || '').trim();
   if (planFee && !/^[0-9][0-9,.]*( \(starting\))?$/.test(planFee)) return 'bad fee';
   var note = String(d.note || '').trim().slice(0, 200);
@@ -675,7 +827,7 @@ function customerRequest(d) {
     for (var i = 0; i < existing.length; i++) if (existing[i].id === id && existing[i].status === 'Pending') pending++;
     if (pending >= 3) return 'pending';
 
-    var months = 0, amount = '', paidOn = null, utr = '', to = null;
+    var months = 0, amount = '', paidOn = null, utr = '', to = null, items = [];
     if (kind === 'payment') {
       months = Number(d.months);
       if (!(months >= 1 && months <= 6)) return 'bad months';
@@ -689,6 +841,41 @@ function customerRequest(d) {
       if (!/^[0-9]{12}$/.test(utr)) return 'bad utr';          // a UPI reference number (UTR) has exactly 12 digits
       for (var j = 0; j < existing.length; j++) if (existing[j].utr && existing[j].utr === utr && existing[j].status !== 'Rejected') return 'utr used';   // the same reference cannot be sent twice
       to = new Date(addMonthsJs(from, months).getTime() - 86400000);
+    } else if (kind === 'stop') {
+      var what = String(d.stop || '');
+      if (what !== 'pause' && what !== 'cancel') return 'bad stop';
+      if (String(cur[C.STOP - 1] || '') === 'Cancelled') return 'already cancelled';
+      plan = what === 'pause' ? 'Pause' : 'Cancel';
+      if (what === 'pause') {
+        months = Number(d.months);
+        if (!(months >= 1 && months <= 6)) return 'bad months';
+        to = addMonthsJs(from, months);                         // the day the plan starts again
+      }
+    } else if (kind === 'service') {
+      var cat = readCatalog(), priceOf = {};
+      cat.addons.forEach(function (a) { priceOf[a.name] = a.price; });
+      var asked = [];
+      try { asked = JSON.parse(String(d.items || '[]')); } catch (e) { return 'bad items'; }
+      if (!Array.isArray(asked) || asked.length > 10) return 'bad items';
+      var total = 0;
+      for (var q0 = 0; q0 < asked.length; q0++) {
+        var nm = String((asked[q0] && asked[q0].name) || ''), qty = Number(asked[q0] && asked[q0].qty);
+        if (!priceOf[nm] || !(qty >= 1 && qty <= 20) || Math.round(qty) !== qty) return 'bad items';     // the price comes from the catalog, never from the browser
+        total += priceOf[nm] * qty;
+        items.push({ name: nm, qty: qty, price: priceOf[nm] });
+      }
+      if (!items.length && !note) return 'empty';
+      if (total > 0) {
+        var amt2 = parseFloat(String(d.amount || '').replace(/[^0-9.]/g, ''));
+        if (!(amt2 >= 1 && amt2 <= 500000)) return 'bad amount';
+        amount = String(Math.round(amt2 * 100) / 100);
+        paidOn = parseDate(d.paidOn);
+        var today2 = new Date();
+        if (!paidOn || paidOn.getTime() > today2.getTime() + 86400000 || paidOn.getTime() < today2.getTime() - 60 * 86400000) return 'bad date';
+        utr = String(d.utr || '').trim().toUpperCase();
+        if (!/^[0-9]{12}$/.test(utr)) return 'bad utr';
+        for (var j2 = 0; j2 < existing.length; j2++) if (existing[j2].utr && existing[j2].utr === utr && existing[j2].status !== 'Rejected') return 'utr used';
+      }
     } else {
       if (!plan || plan === String(cur[C.PKG - 1])) return 'same plan';
     }
@@ -703,8 +890,10 @@ function customerRequest(d) {
     sheet.getRange(rn, 3).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');
     sheet.getRange(rn, 6).setNumberFormat('dd mmm yyyy'); sheet.getRange(rn, 9, 1, 2).setNumberFormat('dd mmm yyyy');
     sheet.getRange(rn, 23).setValue(String(cur[C.CLIENT - 1] || ''));
+    if (items.length) sheet.getRange(rn, 26).setNumberFormat('@').setValue(JSON.stringify(items));
     if (proof) sheet.getRange(rn, 18).setValue(storeChunks('req:' + rid, proof));
     cache.put(rk, String(n + 1), 3600);
+    requestEmail(kind, String(cur[C.CLIENT - 1] || 'a customer'), kind === 'payment' || kind === 'service' ? ['Amount: ₹' + amtText(amount || 0), 'UTR: ' + (utr || '—'), items.length ? 'Add-ons: ' + items.map(function (x) { return x.name + ' × ' + x.qty; }).join(', ') : '', note ? 'Message: ' + note : ''].filter(String) : kind === 'plan' ? ['Wants to change to: ' + plan] : ['Wants to: ' + plan + (months ? ' for ' + months + ' month(s)' : '')]);
     return 'ok ' + rid;
   } finally {
     try { lock.releaseLock(); } catch (x) {}
@@ -724,7 +913,7 @@ function newCustomerRequest(d) {
   var mobile = last10(d.mobile);
   if (!/^[6-9][0-9]{9}$/.test(mobile)) return 'bad mobile';          // an Indian mobile number: 10 digits, starting with 6, 7, 8 or 9
   var plan = String(d.plan || '').trim();
-  if (PLAN_NAMES.indexOf(plan) < 0) return 'bad plan';
+  if (planNames().indexOf(plan) < 0) return 'bad plan';
   var planFee = String(d.planFee || '').trim();
   if (planFee && !/^[0-9][0-9,.]*( \(starting\))?$/.test(planFee)) return 'bad fee';
   var start = parseDate(d.start), now = new Date();
@@ -767,6 +956,7 @@ function newCustomerRequest(d) {
     if (proof) sheet.getRange(rn, 18).setValue(storeChunks('req:' + rid, proof));
     if (sigImg) sheet.getRange(rn, 21).setValue(storeChunks('sig:' + rid, sigImg));
     cache.put('newreq_all', String(all + 1), 3600);
+    requestEmail('new', name, ['Mobile: ' + mobile, 'Plan: ' + plan, 'Paid: ₹' + amtText(amt) + ' on ' + ymd(paidOn), 'UTR: ' + utr]);
     return 'ok ' + rid;
   } finally {
     try { lock.releaseLock(); } catch (x) {}
@@ -786,6 +976,8 @@ function requestData(pin, rid) {
   }
   return { ok: false, error: 'not found' };
 }
+
+function parseItems(v) { try { var a = v ? JSON.parse(String(v)) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 
 function readRequestProof(rid) {
   var list = readRequests();
@@ -827,7 +1019,23 @@ function decideRequest(p) {
   if (q.status !== 'Pending') return { ok: false, error: 'already ' + q.status.toLowerCase() };
   var decision = String(p.decision || '');
   var receipt = '';
-  if (decision === 'approve' && q.kind === 'new') {
+  if (decision === 'approve' && q.kind === 'stop') {
+    var shS = getSheet(), rowS = findRow(shS, q.id);
+    if (!rowS) return { ok: false, error: 'agreement not found' };
+    var lockS = LockService.getScriptLock();
+    try {
+      lockS.waitLock(20000);
+      if (q.plan === 'Cancel') shS.getRange(rowS, C.STOP, 1, 2).setValues([['Cancelled', '']]);
+      else {
+        var back = parseDate(p.resume) || parseDate(q.to);
+        if (!back) return { ok: false, error: 'bad resume date' };
+        shS.getRange(rowS, C.STOP, 1, 2).setValues([['Paused', back]]);
+        shS.getRange(rowS, C.RESUME).setNumberFormat('dd mmm yyyy');
+      }
+    } finally {
+      try { lockS.releaseLock(); } catch (x) {}
+    }
+  } else if (decision === 'approve' && q.kind === 'new') {
     var aid = String(p.agreement || '');
     var sh0 = getSheet(), ar = aid ? findRow(sh0, aid) : 0;
     if (!ar) return { ok: false, error: 'agreement not found' };
@@ -846,6 +1054,15 @@ function decideRequest(p) {
     var res = savePayment({ pin: p.pin, id: q.id, date: p.date, from: p.from, to: p.to, amount: p.amount, note: String(p.note || '').slice(0, 200), receipt: p.receipt });
     if (res !== 'ok') return { ok: false, error: 'payment: ' + res };      // nothing is marked approved unless the payment is really recorded
     receipt = cleanReceipt(p.receipt);
+  } else if (decision === 'approve' && q.kind === 'service') {
+    receipt = numAmt(q.amount) > 0 ? cleanReceipt(p.receipt) : '';
+    if (numAmt(q.amount) > 0 && !receipt) return { ok: false, error: 'receipt' };
+    var sv = getServiceSheet(), sr = sv.getLastRow() + 1;
+    var ag = findRow(getSheet(), q.id), clientName = ag ? String(getSheet().getRange(ag, C.CLIENT).getValue() || '') : '';
+    var itemsText = q.items.map(function (x) { return x.name + ' × ' + x.qty; }).join(', ') || String(q.note || '');
+    sv.getRange(sr, 1, 1, 10).setNumberFormat('@');
+    sv.getRange(sr, 1, 1, 10).setValues([[receipt || ('SVC-' + q.rid.slice(-4)), q.id, clientName, q.paidOn ? new Date(q.paidOn + 'T00:00:00') : '', itemsText, numAmt(q.amount), q.utr, String(q.note || ''), new Date(), numAmt(q.amount) > 0 ? 'Paid' : 'Accepted']]);
+    sv.getRange(sr, 4).setNumberFormat('dd mmm yyyy'); sv.getRange(sr, 6).setNumberFormat('"₹"#,##0'); sv.getRange(sr, 9).setNumberFormat('dd mmm yyyy, hh:mm AM/PM');
   } else if (decision !== 'approve' && decision !== 'reject') {
     return { ok: false, error: 'bad decision' };
   }
@@ -1003,9 +1220,9 @@ function customerView(token) {
       c: {
         client: c.client, contact: c.contact, pkg: c.pkg, fee: c.fee, start: c.start, months: c.months,
         till: c.till, lastPay: c.lastPay, next: c.next, status: c.status, services: c.services,
-        notice: c.notice, hours: c.hours, hasAgreement: !!c.agreement, payments: c.payments, planHistory: c.planHistory,
+        notice: c.notice, hours: c.hours, hasAgreement: !!c.agreement, payments: c.payments, planHistory: c.planHistory, stop: c.stop, resume: c.resume,
         requests: readRequests().filter(function (q) { return q.id === id; }).sort(function (a, b) { return b.requestedOn - a.requestedOn; }).slice(0, 12).map(function (q) {
-          return { rid: q.rid, kind: q.kind, amount: q.amount, paidOn: q.paidOn, utr: q.utr, months: q.months, from: q.from, to: q.to, plan: q.plan, status: q.status, decisionNote: q.decisionNote, requestedOn: q.requestedOn, receipt: q.receipt };
+          return { rid: q.rid, kind: q.kind, items: q.items, note: q.note, amount: q.amount, paidOn: q.paidOn, utr: q.utr, months: q.months, from: q.from, to: q.to, plan: q.plan, status: q.status, decisionNote: q.decisionNote, requestedOn: q.requestedOn, receipt: q.receipt };
         })
       }
     };
@@ -1079,6 +1296,7 @@ function listClients() {
       agreement: String(v[C.FILE - 1] || ''),
       customerCode: String(v[C.CCODE - 1] || ''),
       customerHasPassword: !!String(v[C.CPASS - 1] || ''),
+      stop: String(v[C.STOP - 1] || ''), resume: ymd(v[C.RESUME - 1]),
       planHistory: plans[id] || [{ n: 0, from: ymd(v[C.START - 1]), pkg: String(v[C.PKG - 1] || ''), fee: amtText(v[C.FEE - 1]), services: services, prev: '', hasAddendum: false }],
       payments: pays[id] || []
     });
@@ -1168,9 +1386,89 @@ function currentPin() {
   return saved ? saved : ADMIN_PIN;
 }
 
+/* ------------------------------------------------------------------ alerts, the daily list and the weekly backup */
+
+var NOTIFY_OWNER = true;          // an email to OWNER_EMAIL when a customer sends a request. Put false to stop them.
+
+function esc(v) { return String(v === undefined || v === null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function siteUrl() { return PropertiesService.getScriptProperties().getProperty('SITE_URL') || ''; }
+function notifyOwner(subject, lines) {
+  if (!NOTIFY_OWNER || !/@/.test(String(OWNER_EMAIL || ''))) return;
+  try {
+    var url = siteUrl();
+    var html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">' + lines.map(esc).join('<br>') + (url ? '<br><br><a href="' + esc(url) + '#inbox" style="background:#1f6f4a;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Open the Inbox</a>' : '') + '</div>';
+    MailApp.sendEmail({ to: OWNER_EMAIL, subject: 'Jatayu: ' + subject, htmlBody: html, body: lines.join('\n') + (url ? '\n\nInbox: ' + url + '#inbox' : '') });
+  } catch (e) { note('Could not email the owner: ' + e); }
+}
+function requestEmail(kind, who, detail) {
+  var label = { payment: 'payment', plan: 'plan change', service: 'service request', stop: 'pause or cancel request', new: 'new customer' }[kind] || 'request';
+  notifyOwner('new ' + label + ' from ' + who, ['A customer sent a ' + label + ' and it is waiting for you.', 'From: ' + who].concat(detail || []));
+}
+
+function daysFromToday(ymdText) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymdText || ''));
+  if (!m) return null;
+  var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((d.getTime() - t.getTime()) / 86400000);
+}
+function waLink(c, text) {
+  var digits = last10(c.contact);
+  return 'https://wa.me/' + (digits.length === 10 ? '91' + digits : '') + '?text=' + encodeURIComponent(text);
+}
+// Every morning: who to follow up, with a WhatsApp message ready for each. Sent only when there is something to do.
+function dailyDigest() {
+  var clients = listClients(), reqs = readRequests();
+  var pending = reqs.filter(function (q) { return q.status === 'Pending'; });
+  var overdue = [], soon = [];
+  clients.forEach(function (c) {
+    var days = daysFromToday(c.next);
+    if (c.status === 'Expired' || c.status === 'Payment pending') overdue.push({ c: c, days: days });
+    else if (c.status === 'Active' && days !== null && days >= 0 && days <= 3) soon.push({ c: c, days: days });
+  });
+  if (!pending.length && !overdue.length && !soon.length) return 'nothing to send';
+  var url = siteUrl(), link = url ? '\nPay and see your receipts here: ' + url + '#customer' : '';
+  function item(x, due) {
+    var c = x.c, msg = 'Namaste ' + c.client + ', your Jatayu Digital Solutions ' + c.pkg + ' plan payment of ₹' + c.fee + ' ' + (due ? 'is due on ' : 'was due on ') + (c.next || '') + '.' + link + '\nThank you.';
+    return '<li style="margin:6px 0"><b>' + esc(c.client) + '</b> · ' + esc(c.pkg) + ' · ₹' + esc(c.fee) + ' · ' + (due ? 'due ' : 'was due ') + esc(c.next || '—') + ' &nbsp; <a href="' + esc(waLink(c, msg)) + '">Remind on WhatsApp</a></li>';
+  }
+  var html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5"><h2 style="color:#1f6f4a;margin:0 0 8px">Good morning</h2>';
+  if (pending.length) html += '<p><b>' + pending.length + ' customer request' + (pending.length === 1 ? ' is' : 's are') + ' waiting for you.</b>' + (url ? ' <a href="' + esc(url) + '#inbox">Open the Inbox</a>' : '') + '</p>';
+  if (overdue.length) html += '<p><b>Payment is late (' + overdue.length + ')</b></p><ul style="padding-left:18px">' + overdue.map(function (x) { return item(x, false); }).join('') + '</ul>';
+  if (soon.length) html += '<p><b>Due in the next 3 days (' + soon.length + ')</b></p><ul style="padding-left:18px">' + soon.map(function (x) { return item(x, true); }).join('') + '</ul>';
+  html += '<p style="color:#667;font-size:12px">This is the daily list from your Jatayu Google Sheet. You can switch it off from the Jatayu menu in the sheet.</p></div>';
+  var subject = 'Jatayu: ' + (overdue.length ? overdue.length + ' late, ' : '') + (soon.length ? soon.length + ' due soon, ' : '') + pending.length + ' waiting';
+  MailApp.sendEmail({ to: OWNER_EMAIL, subject: subject, htmlBody: html, body: 'Open your Jatayu Google Sheet or the Inbox: ' + (url || '') });
+  return 'sent';
+}
+// A copy of the whole sheet in your Google Drive, folder "Jatayu backups". The last 8 are kept.
+function weeklyBackup() {
+  var ss = getSpreadsheet();
+  var file = DriveApp.getFileById(ss.getId());
+  var it = DriveApp.getFoldersByName('Jatayu backups');
+  var folder = it.hasNext() ? it.next() : DriveApp.createFolder('Jatayu backups');
+  file.makeCopy('Jatayu backup ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), folder);
+  var files = folder.getFiles(), list = [];
+  while (files.hasNext()) { var f = files.next(); list.push({ f: f, t: f.getDateCreated().getTime() }); }
+  list.sort(function (a, b) { return b.t - a.t; });
+  list.slice(8).forEach(function (x) { x.f.setTrashed(true); });
+}
+// Run this ONE time from the editor (or from the sheet menu: Jatayu > Switch on the daily email and weekly backup).
+// It asks you to allow email and Drive, then sets a daily email (about 8 in the morning, India) and a Sunday backup.
+function setupAutomation() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { var n = t.getHandlerFunction(); if (n === 'dailyDigest' || n === 'weeklyBackup') ScriptApp.deleteTrigger(t); });
+  var offsetMin = 330;                                                         // India: the trigger hour is in the script's own time zone
+  var scriptOff = -new Date().getTimezoneOffset();                       // minutes the script's clock is ahead of UTC
+  var hour = ((Math.round((8 * 60 - (offsetMin - scriptOff)) / 60) % 24) + 24) % 24;
+  ScriptApp.newTrigger('dailyDigest').timeBased().everyDays(1).atHour(hour).create();
+  ScriptApp.newTrigger('weeklyBackup').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour((hour + 18) % 24).create();
+  DriveApp.getRootFolder();                                                    // asks for the Drive permission now
+  MailApp.sendEmail({ to: OWNER_EMAIL, subject: 'Jatayu: the daily email and the weekly backup are on', body: 'Done. You will get a short list every morning when something needs you, and a copy of the sheet is saved in Drive (folder "Jatayu backups") every Sunday night.' });
+  return 'on';
+}
+
 /* ------------------------------------------------------------------ a tidy sheet and the analytics tab */
 
-var TIDY_VERSION = 'v26';
+var TIDY_VERSION = 'v29';
 var GREEN = '#1f6f4a', SAGE = '#eaf2dc', LINE = '#d6e3d2';
 
 // a menu in the sheet, for the owner who works inside Google Sheets
@@ -1179,6 +1477,8 @@ function onOpen() {
     SpreadsheetApp.getUi().createMenu('Jatayu')
       .addItem('Rebuild the Analytics tab', 'buildAnalytics')
       .addItem('Tidy all tabs', 'tidySheets')
+      .addItem('Switch on the daily email and weekly backup', 'setupAutomation')
+      .addItem('Send the daily list now', 'dailyDigest')
       .addToUi();
   } catch (e) {}
 }
@@ -1187,7 +1487,7 @@ function onOpen() {
 function tidyOnce() {
   var props = PropertiesService.getScriptProperties();
   if (props.getProperty('TIDY_DONE') === TIDY_VERSION) return;
-  try { tidySheets(); buildAnalytics(); props.setProperty('TIDY_DONE', TIDY_VERSION); }
+  try { refreshFormulas(); tidySheets(); buildAnalytics(); props.setProperty('TIDY_DONE', TIDY_VERSION); }
   catch (err) { note('Tidy-up failed: ' + err); }
 }
 
@@ -1246,7 +1546,7 @@ function tidySheets() {
   // ---- Agreements
   var sh = getSheet();
   styleHeader(sh, HEAD.length); styleBody(sh, HEAD.length);
-  widths(sh, [130, 160, 210, 150, 130, 110, 120, 140, 90, 150, 140, 140, 90, 90, 90, 100, 110, 120, 120, 80, 150, 160, 160, 90, 160, 70, 170, 80, 140, 80]);
+  widths(sh, [130, 160, 210, 150, 130, 110, 120, 140, 90, 150, 140, 140, 90, 90, 90, 100, 110, 120, 120, 80, 150, 160, 160, 90, 160, 70, 170, 80, 140, 80, 150, 130]);
   sh.setFrozenColumns(3);
   sh.getRange(2, C.FEE, Math.max(sh.getMaxRows() - 1, 1), 1).setNumberFormat(RUPEE).setHorizontalAlignment('right');
   sh.getRange(2, C.CREATED, Math.max(sh.getMaxRows() - 1, 1), 1).setNumberFormat('dd mmm yyyy, hh:mm AM/PM').setHorizontalAlignment('center');
@@ -1262,6 +1562,8 @@ function tidySheets() {
     SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Expired').setBackground('#f9bebe').setFontColor('#7a1010').setRanges([statusR]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Upcoming').setBackground('#f9dca4').setFontColor('#5b4300').setRanges([statusR]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Payment pending').setBackground('#f7d9ca').setFontColor('#7a3300').setRanges([statusR]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Paused').setBackground('#d8e4f5').setFontColor('#1d3b66').setRanges([statusR]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Cancelled').setBackground('#e3e3e3').setFontColor('#444444').setRanges([statusR]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenTextStartsWith('Yes').setFontColor('#0b4d1b').setRanges([svcR]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenTextStartsWith('No').setFontColor('#9a9a9a').setRanges([svcR]).build()
   ]);
@@ -1299,6 +1601,13 @@ function tidySheets() {
   ]);
   [2, 18, 19, 20, 21].forEach(function (c) { try { rq.hideColumns(c); } catch (e) {} });
   try { rq.setTabColor('#b05a2f'); } catch (e) {}
+  // Catalog and Service orders
+  var cg = getCatalogSheet();
+  styleHeader(cg, 12); widths(cg, [110, 260, 120, 100, 80, 80, 80, 100, 110, 130, 130, 520]);
+  try { cg.getRange(8, 1, 1, 2).setBackground(GREEN).setFontColor('#ffffff').setFontWeight('bold'); cg.setTabColor('#6b4fa8'); } catch (e) {}
+  var so = getServiceSheet();
+  styleHeader(so, 10); styleBody(so, 10); widths(so, [160, 70, 210, 120, 340, 120, 150, 260, 180, 100]);
+  try { so.hideColumns(2); so.setTabColor('#b05a2f'); } catch (e) {}
   var af = ss.getSheetByName(FILES_TAB);
   if (af) { styleHeader(af, 4); try { af.setColumnWidth(1, 150); af.setColumnWidth(4, 300); af.setTabColor('#9a9a9a'); } catch (e) {} }
   var lg = ss.getSheetByName('Script log');
@@ -1308,7 +1617,7 @@ function tidySheets() {
 // A live tab of totals, trends and charts. Everything in it is a formula over the other tabs, so it is always up to date and never typed by hand.
 function buildAnalytics() {
   var ss = getSpreadsheet();
-  getSheet(); getPaySheet(); getReqSheet();                    // the formulas below read these tabs, so they must exist
+  getSheet(); getPaySheet(); getReqSheet(); getServiceSheet(); getCatalogSheet();     // the formulas below read these tabs, so they must exist
   var sh = ss.getSheetByName('Analytics') || ss.insertSheet('Analytics');
   try { sh.getCharts().forEach(function (c) { sh.removeChart(c); }); } catch (e) {}
   sh.clear();
@@ -1338,6 +1647,7 @@ function buildAnalytics() {
   line(10, 'Upcoming', '=COUNTIF(' + stat + ',"Upcoming")', '0');
   line(11, 'Share of clients who are active', '=IF(B6=0,0,B7/B6)', '0%');
   line(12, 'Clients who have paid at least once', '=COUNT(' + lastpay + ')', '0');
+  line(13, 'Paused or cancelled', '=COUNTIF(' + stat + ',"Paused")+COUNTIF(' + stat + ',"Cancelled")', '0');
 
   bar(14, 'Money');
   line(15, 'Monthly income from active plans', '=SUMIFS(' + fee + ',' + stat + ',"Active")', RUPEE);
@@ -1356,6 +1666,7 @@ function buildAnalytics() {
   line(28, 'Payments that used the first-month offer', '=COUNTIF(' + pNote + ',"*First-month offer*")', '0');
   line(29, 'Payments recorded', '=COUNT(' + pAmt + ')', '0');
   line(30, 'Average payment', '=IF(B29=0,0,B17/B29)', RUPEE);
+  line(31, 'Add-on and service sales, all time', "=SUM('Service orders'!$F$2:$F)", RUPEE);
 
   // by plan
   sh.getRange(32, 1, 1, 5).setBackground(GREEN).setFontColor('#ffffff').setFontWeight('bold');
@@ -1467,7 +1778,7 @@ function testModeUntil() { return testModeStatus().until; }
 
 // Owner only: start testing for some hours (1 to 24), or stop it (0), from the website. No code change and no new deployment needed.
 function setTestMode(pin, hours) {
-  var chk = checkPin(pin, true);
+  var chk = checkPin(pin, true, true);
   if (!chk.ok) return { ok: false, error: chk.error };
   var h = Number(hours);
   if (!isFinite(h) || h < 0 || h > 24 || Math.round(h) !== h) return { ok: false, error: 'bad hours' };
@@ -1487,7 +1798,7 @@ function checkTestMode() {
 function totpEnabled() { return !!PropertiesService.getScriptProperties().getProperty('TOTP_SECRET'); }
 
 // Every protected request carries a session token. The token comes from login: mobile number, PIN and authenticator code.
-function checkPin(pin, needClients) {
+function checkPin(pin, needClients, needSensitive) {
   var cache = CacheService.getScriptCache();
   var fails = Number(cache.get('pinfails') || 0);
   if (fails >= 8) return { ok: false, error: 'locked' };
@@ -1495,7 +1806,8 @@ function checkPin(pin, needClients) {
   if (/^[0-9a-f]{32}$/.test(x)) {                       // a session token; an expired one is not a wrong guess
     var level = cache.get('tok_' + x);
     if (!level) return { ok: false, error: 'denied' };
-    if (needClients && level !== 'c') return { ok: false, error: 'denied' };   // the Admin area alone does not open client data
+    if (needClients && level === 'a') return { ok: false, error: 'denied' };   // an old Admin-only session does not open client data
+    if (needSensitive && level !== 's') return { ok: false, error: 'step' };   // changing prices, offers, the catalog or the testing switch needs a fresh PIN and code
     return { ok: true };
   }
   cache.put('pinfails', String(fails + 1), 900);
@@ -1504,13 +1816,13 @@ function checkPin(pin, needClients) {
 }
 
 // Registered mobile number + PIN (+ the 6-digit authenticator code once it is switched on) in, a session token out.
-function login(pin, code, mobile, scope) {
+function login(pin, code, mobile, scope, site) {
   var cache = CacheService.getScriptCache();
   var tUntil = testModeUntil();
   if (tUntil) {                                            // testing: no mobile, PIN or code needed. The session ends when the testing time ends.
     var tt = Utilities.getUuid().replace(/-/g, '');
     var secs = Math.max(60, Math.min(SESSION_SECONDS, Math.floor((tUntil - new Date().getTime()) / 1000)));
-    cache.put('tok_' + tt, 'c', secs);
+    cache.put('tok_' + tt, 's', secs);
     return { ok: true, token: tt, totp: true, testMode: true };
   }
   var fails = Number(cache.get('pinfails') || 0);
@@ -1532,7 +1844,9 @@ function login(pin, code, mobile, scope) {
   }
   cache.remove('pinfails');
   var token = Utilities.getUuid().replace(/-/g, '');
-  cache.put('tok_' + token, scope === 'clients' ? 'c' : 'a', SESSION_SECONDS);
+  var sens = scope === 'sensitive';
+  if (/^https:\/\/[A-Za-z0-9._~:\/?#%@!$&()*+,;=-]{8,180}$/.test(String(site || '')) && !/[<>"' ]/.test(site)) PropertiesService.getScriptProperties().setProperty('SITE_URL', String(site).split('#')[0]);   // only after a real sign-in
+  cache.put('tok_' + token, sens ? 's' : 'c', sens ? 600 : SESSION_SECONDS);     // a normal login is the full Admin session; the sensitive one lasts 10 minutes
   return { ok: true, token: token, totp: on };
 }
 
@@ -1707,7 +2021,7 @@ function stamp(v) {
 }
 
 // A, B, ... Z for a column number
-function letter(n) { return String.fromCharCode(64 + n); }
+function letter(n) { var out = ''; while (n > 0) { var m = (n - 1) % 26; out = String.fromCharCode(65 + m) + out; n = Math.floor((n - 1) / 26); } return out; }     // 1 = A, 26 = Z, 27 = AA
 
 // keeps numbers like 0987... as text so Sheets does not drop leading zeros
 // The first letter of every word in a capital (Anita sharma > Anita Sharma). The other letters stay as typed, so ABC and McDonald are safe.
